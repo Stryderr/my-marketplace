@@ -1,0 +1,30 @@
+name: Validate marketplace
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Marketplace files are in sync
+        run: scripts/sync-marketplaces.sh --check
+
+      - name: JSON is valid
+        run: |
+          for f in .claude-plugin/marketplace.json .github/plugin/marketplace.json plugins/*/.claude-plugin/plugin.json; do
+            jq empty "$f" && echo "ok: $f"
+          done
+
+      - name: Every marketplace entry points at a real plugin
+        run: |
+          jq -r '.plugins[].source' .claude-plugin/marketplace.json | while read -r src; do
+            case "$src" in
+              ./*) test -f "$src/.claude-plugin/plugin.json" || { echo "missing manifest for $src"; exit 1; } ;;
+              *) echo "skipping non-local source: $src" ;;
+            esac
+          done
