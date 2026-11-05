@@ -1,0 +1,9 @@
+{
+  "name": "hello-plugin",
+  "description": "A starter example plugin with one skill. Copy it as a template for new plugins.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Your Name"
+  },
+  "keywords": ["example", "template"]
+}

@@ -1,0 +1,20 @@
+{
+  "name": "my-marketplace",
+  "owner": {
+    "name": "Your Name"
+  },
+  "metadata": {
+    "description": "A personal marketplace of plugins, skills, and other tools",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "hello-plugin",
+      "source": "./plugins/hello-plugin",
+      "description": "A starter example plugin with one skill. Copy it as a template for new plugins.",
+      "version": "0.1.0",
+      "category": "examples",
+      "keywords": ["example", "template"]
+    }
+  ]
+}
