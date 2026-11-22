@@ -1,0 +1,10 @@
+{
+  "name": "squad",
+  "description": "An eleven-agent software development team that covers the whole lifecycle, led by Mira, with skills for kickoff, features, bugs, releases, status, and retros.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Your Name"
+  },
+  "keywords": ["agents", "team", "software-development", "sdlc"],
+  "skills": "./skills/"
+}

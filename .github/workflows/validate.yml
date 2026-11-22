@@ -14,6 +14,9 @@ jobs:
       - name: Marketplace files are in sync
         run: scripts/sync-marketplaces.sh --check
 
+      - name: Squad agents share the same reference section
+        run: scripts/sync-squad-shared.sh --check
+
       - name: JSON is valid
         run: |
           for f in .claude-plugin/marketplace.json .github/plugin/marketplace.json plugins/*/.claude-plugin/plugin.json; do
