@@ -49,6 +49,7 @@ Plugins share one manifest (`.claude-plugin/plugin.json`) and one skill format (
 | Plugin | Description |
 | ------ | ----------- |
 | `hello-plugin` | Starter example with one skill; use as a template |
+| `squad` | Eleven-agent software development team covering the whole lifecycle, led by Mira ([details](plugins/squad/README.md)) |
 
 ## Adding a plugin
 
