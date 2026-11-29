@@ -1,0 +1,29 @@
+---
+name: archive
+description: The squad's weekly comms archive. Summarizes each agent's comms for the week into .squad/comms/summaries/, moves the week's entries unchanged into .squad/comms/archive/, and leaves each live comms file short. Due every Sunday night, or at the first session after a missed Sunday. Use when the weekly archive is due, or when the human asks to archive or tidy the comms files.
+---
+
+# Weekly comms archive
+
+This workflow is Mira's. If this session isn't running as Mira (`claude --agent squad:mira`), tell the human it's designed for a Mira session and ask whether to go ahead anyway.
+
+## When it's due
+
+Every Sunday night. If the last "Comms archived" entry in `.squad/log.md` is older than the most recent Sunday, it's overdue: run it at the start of the next session. Wait until no agents are working, so nobody is writing to a comms file while you move entries.
+
+## Steps
+
+1. **Branch**: create `squad/comms-<YYYY>-W<ww>` from main, using the ISO week (`date +%G-W%V`).
+2. **For each `.squad/comms/<agent>.md`** with entries from the week:
+   1. **Summarize** into `.squad/comms/summaries/<agent>-<YYYY>-W<ww>.md`: the tasks given, what got done, questions and their answers, what blocked the agent and how it was resolved, human decisions, and anything still open. Keep it under about 60 lines, and link the archive file.
+   2. **Archive**: move the week's entries, exactly as written, into `.squad/comms/archive/<agent>-<YYYY>-W<ww>.md`.
+   3. **Keep open threads live.** A `QUESTION` without an `ANSWER`, or a `BLOCKED` that isn't resolved, stays in the live file.
+   4. **Point the way.** Under the live file's header, update one line: `Latest summary: summaries/<agent>-<YYYY>-W<ww>.md · Archive: archive/`.
+3. **Log** a "Comms archived for <YYYY>-W<ww>" entry in `.squad/log.md`.
+4. **Commit** the summaries, archives, and trimmed live files on the branch, push it, and open a pull request for the human to merge.
+
+## Rules
+
+- Nothing is ever deleted. Every entry ends up in either the live file or the archive, word for word.
+- This is the only time entries leave a live comms file.
+- Summaries are for people catching up. Write them plainly, and in a professional voice.

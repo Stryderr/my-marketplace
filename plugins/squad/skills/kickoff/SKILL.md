@@ -17,9 +17,11 @@ This workflow is Mira's. If this session isn't running as Mira (`claude --agent 
 
 Show the human the sequence for this mode as one routing plan, and wait for their OK. The OK covers the sequence; each step's human decisions still go to the human.
 
+Ask how they want Pam's interview for the brief: directly with Pam, in a session they start with `claude --agent squad:pam`, or through you, with you passing Pam's questions on word for word. Either way, Pam logs every question and answer in her comms file.
+
 ## 3. Set up the workspace
 
-Create `.squad/README.md` and `.squad/log.md` from the templates below, and an empty `.squad/comms/`. Owners create their own files during their steps.
+Create a `squad/kickoff` branch. Create `.squad/README.md` and `.squad/log.md` from the templates below, and an empty `.squad/comms/`. Owners create their own files during their steps.
 
 ## 4. Run the sequence
 
@@ -27,20 +29,40 @@ Create `.squad/README.md` and `.squad/log.md` from the templates below, and an e
 | --- | --- | --- | --- |
 | 1 | Pam | Brief, from the human's answers | Brief, including what the product does today and what's changing |
 | 2 | Sam | Research the domain | Research the domain |
-| 3 | Archie | Propose stack and architecture; the human approves the stack | Document the current stack and architecture, write ADRs for decisions already baked in, list tech debt |
-| 4 | Seth | Threat model and security requirements for the design | Threat model of what exists, plus a first scan of dependencies, secrets, and code |
+| 3 | Archie | Propose stack, architecture, and contract and diagram formats; the human approves the stack and formats | Document the current stack and architecture, write ADRs for decisions already baked in, list tech debt |
+| 4 | Seth | Baseline standard (the human decides), threat model, and security requirements for the design | Threat model of what exists, plus a first scan of dependencies, secrets, and code |
 | 5 | Archie | Fold Seth's requirements into the design | Fold Seth's requirements into the architecture and tech debt list |
-| 6 | Frank, if there's a UI | Propose the component library and color scheme; the human approves both | Record the library and colors in use. If there's more than one library, or raw colors everywhere, the human picks the one to standardize on |
-| 7 | Dave, if data is stored | Design the data model | Document the current schema and migration setup |
-| 8 | Terry and Eric, in parallel | Test strategy; E2E plan | The same, starting from the existing tests, with a baseline of what passes today |
-| 9 | Pam | Milestones, backlog, definition of done | The same |
-| 10 | Vera | Check that every definition-of-done item can be verified | The same |
+| 6 | Dale | Environments, pipeline, and deploy plan, to Archie's design, plus the observability level, proposed with Barry for the human to decide | Document the current environments, pipeline, and deploy process |
+| 7 | Frank, if there's a UI | UX direction; propose the component library, component paths, color scheme (light and dark), and accessibility target; the human approves the library, colors, and target | Record the library, paths, and colors in use. If there's more than one library, or raw colors everywhere, the human picks the one to standardize on, and how old code moves over: as stories touch it, in a cleanup milestone, or not at all |
+| 8 | Moby, if there's a mobile app | Propose the mobile component library and component paths, using Frank's colors; the human approves the library | Record the mobile library and paths in use |
+| 9 | Dave, if data is stored | Design the data model | Document the current schema and migration setup |
+| 10 | Terry and Eric, in parallel | Test strategy; E2E plan | The same, starting from the existing tests, with a baseline of what passes today |
+| 11 | Pam | Milestones, backlog with story points from the builders, definition of done | The same |
+| 12 | Vera | Check that every definition-of-done item can be verified | The same |
 
 After each step, read the handoff, answer what you can, take `NEEDS HUMAN DECISION` items to the human, and log it. Skip steps that don't apply and log why under "Not applicable" in `.squad/README.md`.
 
+## Project decisions
+
+Each agent brings its project decisions to its kickoff step, with options and a recommendation. The human decides, the owner records the answer in their file, and from then on the squad adapts to it.
+
+| Agent | Brings to kickoff |
+| --- | --- |
+| Pam | How the brief interview happens; the definition of done |
+| Sam | The domain subject and its scope |
+| Archie | Stack, architecture, contract and diagram formats |
+| Seth | The baseline security standard |
+| Dale | Environments, cloud provider and infrastructure tooling, and the observability level, with Barry |
+| Frank | Component library and paths, color scheme (light and dark), accessibility target, whether typography and spacing are locked as tokens, styling approach, and for existing code, how old UI moves to the standard |
+| Moby | Platforms and versions, framework, mobile component library |
+| Dave | The database, with Archie; retention; migration tooling |
+| Terry | Coverage target, tests before or alongside the build, performance testing scope |
+| Eric | E2E tooling for each platform, browser and device matrix, visual regression, the production smoke suite |
+| Vera | Whether every definition-of-done item can actually be verified |
+
 ## 5. Wrap up
 
-Tell the human what was decided, what's still open, and what the first milestone is. Add a "Kickoff complete" entry to `.squad/log.md`.
+Tell the human what was decided, what's still open, and what the first milestone is. Add a "Kickoff complete" entry to `.squad/log.md`, push the `squad/kickoff` branch, and open a pull request for the human to merge.
 
 ## Templates
 
