@@ -4,19 +4,17 @@ A personal marketplace for plugins, skills, and other tools. It works with both 
 
 ## Install
 
-Replace `YOUR-USERNAME` with your GitHub username.
-
 **Claude Code**
 
 ```
-/plugin marketplace add YOUR-USERNAME/my-marketplace
+/plugin marketplace add Stryderr/my-marketplace
 /plugin install hello-plugin@my-marketplace
 ```
 
 **GitHub Copilot CLI**
 
 ```
-copilot plugin marketplace add YOUR-USERNAME/my-marketplace
+copilot plugin marketplace add Stryderr/my-marketplace
 copilot plugin install hello-plugin@my-marketplace
 ```
 
@@ -49,7 +47,7 @@ Plugins share one manifest (`.claude-plugin/plugin.json`) and one skill format (
 | Plugin | Description |
 | ------ | ----------- |
 | `hello-plugin` | Starter example with one skill; use as a template |
-| `squad` | Eleven-agent software development team covering the whole lifecycle, led by Mira ([details](plugins/squad/README.md)) |
+| `squad` | Thirteen-agent software development team for Claude Code, covering the whole lifecycle, led by Mira ([details](plugins/squad/README.md)) |
 
 ## Adding a plugin
 

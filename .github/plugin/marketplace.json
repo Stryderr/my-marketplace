@@ -1,7 +1,7 @@
 {
   "name": "my-marketplace",
   "owner": {
-    "name": "Your Name"
+    "name": "Ian McNeil"
   },
   "metadata": {
     "description": "A personal marketplace of plugins, skills, and other tools for Claude Code and GitHub Copilot",
@@ -16,7 +16,7 @@
     },
     {
       "name": "squad",
-      "description": "An eleven-agent software development team that covers the whole lifecycle, led by Mira, with skills for kickoff, features, bugs, releases, status, and retros.",
+      "description": "A thirteen-agent software development team for Claude Code that covers the whole lifecycle, led by Mira, with workflow skills and hooks that enforce its hard rules.",
       "version": "0.1.0",
       "source": "./plugins/squad"
     }

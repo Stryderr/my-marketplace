@@ -1,9 +1,9 @@
 {
   "name": "squad",
-  "description": "An eleven-agent software development team that covers the whole lifecycle, led by Mira, with skills for kickoff, features, bugs, releases, status, and retros.",
+  "description": "A thirteen-agent software development team for Claude Code that covers the whole lifecycle, led by Mira, with workflow skills and hooks that enforce its hard rules.",
   "version": "0.1.0",
   "author": {
-    "name": "Your Name"
+    "name": "Ian McNeil"
   },
   "keywords": ["agents", "team", "software-development", "sdlc"],
   "skills": "./skills/"
