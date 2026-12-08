@@ -9,16 +9,10 @@
   },
   "plugins": [
     {
-      "name": "hello-plugin",
-      "description": "A starter example plugin with one skill. Copy it as a template for new plugins.",
+      "name": "product-delivery-claude",
+      "description": "A thirteen-agent software development team for Claude Code, covering the whole lifecycle, led by Mira, with workflow skills and hard-rule hooks.",
       "version": "0.1.0",
-      "source": "./plugins/hello-plugin"
-    },
-    {
-      "name": "squad",
-      "description": "A thirteen-agent software development team for Claude Code that covers the whole lifecycle, led by Mira, with workflow skills and hooks that enforce its hard rules.",
-      "version": "0.1.0",
-      "source": "./plugins/squad"
+      "source": "./plugins/product-delivery-claude"
     }
   ]
 }

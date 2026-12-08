@@ -1,6 +1,6 @@
 # my-marketplace
 
-A personal marketplace for plugins, skills, and other tools. It works with both **Claude Code** and **GitHub Copilot CLI** from the same repo.
+A personal marketplace for plugins, skills, and other tools. It publishes platform-specific packages for **Claude Code**, **GitHub Copilot CLI**, and **VS Code Copilot** from one repo.
 
 ## Install
 
@@ -8,14 +8,14 @@ A personal marketplace for plugins, skills, and other tools. It works with both 
 
 ```
 /plugin marketplace add Stryderr/my-marketplace
-/plugin install hello-plugin@my-marketplace
+/plugin install product-delivery-claude@my-marketplace
 ```
 
 **GitHub Copilot CLI**
 
 ```
 copilot plugin marketplace add Stryderr/my-marketplace
-copilot plugin install hello-plugin@my-marketplace
+copilot plugin install product-delivery-copilot@my-marketplace
 ```
 
 ## Layout
@@ -29,25 +29,27 @@ my-marketplace/
 │   │   └── marketplace.json    # Copilot marketplace catalog (generated mirror)
 │   └── workflows/validate.yml  # CI: checks sync + JSON validity
 ├── plugins/
-│   └── hello-plugin/           # Starter example plugin (copy as a template)
+│   ├── product-delivery-claude/ # Claude package and source of truth
+│   └── product-delivery-copilot/ # Generated Copilot package
 ├── skills/                     # Standalone skills not yet packaged as plugins
 ├── scripts/
-│   └── sync-marketplaces.sh    # Regenerates the Copilot catalog from the Claude one
+│   ├── sync-marketplaces.mjs   # Generates the platform-specific Copilot catalog
+│   └── sync-product-delivery.mjs # Generates and checks the Copilot package
 ├── docs/
 │   └── adding-a-plugin.md
 └── README.md
 ```
 
-Each tool looks for the catalog in its own location, so the repo carries two identical copies. Edit `.claude-plugin/marketplace.json`, then run `scripts/sync-marketplaces.sh` to update the Copilot copy. CI fails if they drift apart.
+Each client has its own catalog: Claude lists the Claude package, while Copilot lists the Copilot package. Edit `.claude-plugin/marketplace.json`, then run `node scripts/sync-marketplaces.mjs` to regenerate the Copilot catalog.
 
-Plugins share one manifest (`.claude-plugin/plugin.json`) and one skill format (`skills/<name>/SKILL.md`), so a plugin is written once and works in both tools.
+Product Delivery is published as two separate plugins. The Claude package is the source of truth for shared agents and skills; `node scripts/sync-product-delivery.mjs` generates the Copilot package. CI checks both package outputs. The consumer project memory folder remains `.squad/` so existing project records continue to work.
 
 ## Available plugins
 
 | Plugin | Description |
 | ------ | ----------- |
-| `hello-plugin` | Starter example with one skill; use as a template |
-| `squad` | Thirteen-agent software development team for Claude Code, covering the whole lifecycle, led by Mira ([details](plugins/squad/README.md)) |
+| `product-delivery-claude` | Thirteen-agent software delivery team for Claude Code ([details](plugins/product-delivery-claude/README.md)) |
+| `product-delivery-copilot` | Thirteen-agent software delivery team for Copilot CLI and VS Code ([details](plugins/product-delivery-copilot/README.md)) |
 
 ## Adding a plugin
 

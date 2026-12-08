@@ -9,16 +9,10 @@
   },
   "plugins": [
     {
-      "name": "hello-plugin",
-      "description": "A starter example plugin with one skill. Copy it as a template for new plugins.",
+      "name": "product-delivery-copilot",
+      "description": "A thirteen-agent software development team for GitHub Copilot CLI and VS Code, with portable workflow skills and Copilot-specific custom agents.",
       "version": "0.1.0",
-      "source": "./plugins/hello-plugin"
-    },
-    {
-      "name": "squad",
-      "description": "A thirteen-agent software development team for Claude Code that covers the whole lifecycle, led by Mira, with workflow skills and hooks that enforce its hard rules.",
-      "version": "0.1.0",
-      "source": "./plugins/squad"
+      "source": "./plugins/product-delivery-copilot"
     }
   ]
 }

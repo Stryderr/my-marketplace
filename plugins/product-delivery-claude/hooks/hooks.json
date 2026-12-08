@@ -1,0 +1,19 @@
+{
+  "description": "Product Delivery hard rules: no new UI component without the human's approval, and no Product Delivery agent commits to, pushes to, force-pushes, or merges into main.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write",
+        "hooks": [
+          { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}\"/hooks/component-guard.sh" }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}\"/hooks/git-guard.sh" }
+        ]
+      }
+    ]
+  }
+}

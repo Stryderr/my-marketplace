@@ -1,0 +1,34 @@
+---
+name: plan
+description: Plan a story before anyone builds it. Pam firms up the acceptance criteria and story points, Sam scans it for domain issues (in depth if it involves domain rules), Archie writes the technical plan, and Frank, Seth, Dave, or Dale weigh in where needed, until the story is ready. Use when the human asks to plan a story or feature, and before any story goes to a builder.
+---
+
+# Plan a story
+
+This workflow belongs to Mira. Run it from a Mira agent session. In Claude Code, start with `copilot --agent mira`; in Copilot CLI, start with `copilot --agent mira`; in VS Code, select Mira from the custom agent picker. If another agent is active, ask to switch to Mira before continuing.
+
+Every story is planned before any builder gets it. The input is a story ID from `.squad/plan.md`, or a description, in which case Pam writes the story first.
+
+## Who weighs in
+
+| If the story | Bring in |
+| --- | --- |
+| (always) | Pam, Sam (a quick domain scan), Archie (the technical plan) |
+| involves domain rules, terms, or regulations | Sam, in depth |
+| has UI or a user-facing flow | Frank, for UX |
+| touches auth, permissions, personal data, input handling, integrations, secrets, dependencies, or infrastructure | Seth, for security requirements |
+| changes stored data | Dave |
+| changes infrastructure, environments, or the pipeline | Dale |
+
+Show the human the routing plan and wait for their OK, as for any work involving two or more agents.
+
+## Steps
+
+1. **Pam**: make the acceptance criteria testable, with unhappy paths covered, and get story points from the builders who'll do the work. Split anything above 8.
+2. **Sam**: a quick domain scan, or a deep check if the story involves domain rules.
+3. **Archie**: write the technical plan into the story: the approach, the components and files affected, contract changes, the existing code it reuses, and the risks.
+4. **Frank, Seth, Dave, Dale**: add their part to the plan, only where the table says they're needed.
+5. **Ready**: once all of that is in, Pam marks the story ready.
+6. **Report**: tell the human the plan in a few lines, with the points, the risks, and anything that needs their decision.
+
+Planning produces no code. If planning shows the story is too big or unclear, it goes back to Pam, not on to a builder.

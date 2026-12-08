@@ -11,23 +11,42 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Marketplace files are in sync
-        run: scripts/sync-marketplaces.sh --check
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
 
-      - name: Squad agents share the same reference section
-        run: scripts/sync-squad-shared.sh --check
+      - name: Marketplace files are in sync
+        run: node scripts/sync-marketplaces.mjs --check
+
+      - name: Product Delivery packages are synchronized
+        run: node scripts/sync-product-delivery.mjs --check
 
       - name: JSON is valid
         run: |
-          for f in .claude-plugin/marketplace.json .github/plugin/marketplace.json plugins/*/.claude-plugin/plugin.json; do
+          find plugins -type f \( -name plugin.json -o -path '*/.claude-plugin/plugin.json' \) -print0 | while IFS= read -r -d '' f; do
             jq empty "$f" && echo "ok: $f"
           done
+          jq empty sources/product-delivery/copilot-plugin.json
+          jq empty .claude-plugin/marketplace.json
+          jq empty .github/plugin/marketplace.json
 
       - name: Every marketplace entry points at a real plugin
         run: |
           jq -r '.plugins[].source' .claude-plugin/marketplace.json | while read -r src; do
             case "$src" in
-              ./*) test -f "$src/.claude-plugin/plugin.json" || { echo "missing manifest for $src"; exit 1; } ;;
+              ./*) test -f "$src/.claude-plugin/plugin.json" || { echo "missing Claude manifest for $src"; exit 1; } ;;
               *) echo "skipping non-local source: $src" ;;
             esac
           done
+          jq -r '.plugins[].source' .github/plugin/marketplace.json | while read -r src; do
+            case "$src" in
+              ./*) test -f "$src/plugin.json" || { echo "missing Copilot manifest for $src"; exit 1; } ;;
+              *) echo "skipping non-local source: $src" ;;
+            esac
+          done
+
+      - name: Product Delivery behavior and package tests
+        run: node --test tests/product-delivery-sync.test.mjs tests/product-delivery-copilot.test.mjs
+
+      - name: Claude hooks parse as Bash
+        run: bash -n plugins/product-delivery-claude/hooks/component-guard.sh plugins/product-delivery-claude/hooks/git-guard.sh
