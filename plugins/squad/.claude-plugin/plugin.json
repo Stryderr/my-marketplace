@@ -1,0 +1,15 @@
+{
+  "name": "squad",
+  "description": "A thirteen-agent software development team for Claude Code, Copilot CLI, and VS Code that covers the whole lifecycle, led by Mira, with workflow skills and platform-specific hooks.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Ian McNeil"
+  },
+  "keywords": [
+    "agents",
+    "team",
+    "software-development",
+    "sdlc"
+  ],
+  "skills": "./skills/"
+}

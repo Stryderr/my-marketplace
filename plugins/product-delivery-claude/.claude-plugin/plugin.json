@@ -5,6 +5,11 @@
   "author": {
     "name": "Ian McNeil"
   },
-  "keywords": ["agents", "team", "software-development", "sdlc"],
+  "keywords": [
+    "agents",
+    "team",
+    "software-development",
+    "sdlc"
+  ],
   "skills": "./skills/"
 }
