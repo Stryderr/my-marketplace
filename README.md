@@ -42,7 +42,7 @@ my-marketplace/
 
 Each client has its own catalog: Claude lists the Claude package, while Copilot lists the Copilot package. Edit `.claude-plugin/marketplace.json`, then run `node scripts/sync-marketplaces.mjs` to regenerate the Copilot catalog.
 
-Product Delivery is published as two separate plugins. The Claude package is the source of truth for shared agents and skills; `node scripts/sync-product-delivery.mjs` generates the Copilot package. CI checks both package outputs. The consumer project memory folder remains `.squad/` so existing project records continue to work.
+Product Delivery is published as two separate plugins. The Claude package is the source of truth for shared agents and skills; `node scripts/sync-product-delivery.mjs` generates the Copilot package. CI checks both package outputs. Product Delivery keeps project records in `.agents/`, alongside the standard `.agents/skills/` directory.
 
 ## Available plugins
 

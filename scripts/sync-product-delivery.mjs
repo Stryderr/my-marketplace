@@ -40,8 +40,11 @@ async function normalizeClaudeFile(filePath) {
 }
 
 function brand(text) {
-    const protectedMemoryPath = '__PRODUCT_DELIVERY_MEMORY_PATH__';
+    const protectedMemoryPath = '__PRODUCT_DELIVERY_WORKSPACE_PATH__';
+    const legacyMemoryPath = '__PRODUCT_DELIVERY_LEGACY_WORKSPACE_PATH__';
     return text
+        .replace(/\b(legacy|Legacy)(\s+`?)\.squad/g, `$1$2${legacyMemoryPath}`)
+        .replace(/git mv \.squad/g, `git mv ${legacyMemoryPath}`)
         .replace(/\.squad/g, protectedMemoryPath)
         .replace(/squad-shared/g, 'product-delivery-shared')
         .replace(/\/squad:/g, '/product-delivery-claude:')
@@ -56,7 +59,8 @@ function brand(text) {
         .replace(/\bWhole Product Delivery\b/g, 'Whole team')
         .replace(/\bWhole product-delivery-claude\b/gi, 'Whole team')
         .replace(/([.!?]\s+)the team\b/g, '$1The team')
-        .replaceAll(protectedMemoryPath, '.squad');
+        .replaceAll(protectedMemoryPath, '.agents')
+        .replaceAll(legacyMemoryPath, '.squad');
 }
 
 function forCopilot(text) {

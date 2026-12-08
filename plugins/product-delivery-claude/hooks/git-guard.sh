@@ -3,7 +3,7 @@
 # push to, force-push, or merge into main or master, or merge pull requests.
 # The human merges.
 #
-# Does nothing for other agents or in projects without .squad/.
+# Does nothing for other agents or in projects without .agents/.
 set -uo pipefail
 
 input="$(cat)"
@@ -18,7 +18,7 @@ case "$cmd" in *git*|*gh*) ;; *) exit 0 ;; esac
 
 cwd="$(jq -r '.cwd // ""' <<<"$input")"
 project="${CLAUDE_PROJECT_DIR:-$cwd}"
-[ -d "$project/.squad" ] || [ -d "$cwd/.squad" ] || exit 0
+[ -d "$project/.agents" ] || [ -d "$cwd/.agents" ] || exit 0
 
 branch="$(git -C "${cwd:-$project}" branch --show-current 2>/dev/null || true)"
 

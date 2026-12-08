@@ -31,7 +31,7 @@ const actual = await readFile(targetPath, 'utf8').catch((error) => {
     throw error;
 });
 
-if (actual === expected) {
+if (actual?.replace(/\r\n/g, '\n') === expected) {
     if (checkOnly) console.log('Claude and Copilot catalogs contain their respective Product Delivery packages.');
     process.exit(0);
 }

@@ -21,15 +21,15 @@ copilot --agent mira
 
 In VS Code, select **Mira** from the custom agent picker. Copilot CLI skills can be invoked by name, such as `/kickoff`; in VS Code, use `/product-delivery-copilot:kickoff`.
 
-If replacing the former `squad` plugin in Copilot CLI, uninstall it with `copilot plugin uninstall squad` before installing this package. In VS Code, uninstall the old plugin from **Chat: Open Customizations**. The `.squad/` files in your project remain unchanged.
+For projects with existing Product Delivery records, use the kickoff migration steps to move them into `.agents/` without overwriting conflicting files. Preserve `.agents/skills/`.
 
 ## Team and workflows
 
-The package includes Mira, Pam, Sam, Archie, Seth, Barry, Frank, Moby, Dave, Dale, Terry, Eric, and Vera. Mira coordinates specialists. Workflow skills cover kickoff, planning, features, bugs, verification, questions, releases, status, wrap-up, retrospectives, and archiving.
+The package includes Mira, Pam, Sam, Archie, Seth, Barry, Frank, Moby, Dave, Devon, Terry, Eric, and Vera. Mira coordinates specialists. Workflow skills cover kickoff, planning, features, bugs, verification, questions, releases, status, wrap-up, retrospectives, and archiving.
 
 ## Hard-rule hooks
 
-Agent-scoped Copilot hooks enforce two rules for Product Delivery agents when a project has a `.squad/` folder:
+Agent-scoped Copilot hooks enforce two rules for Product Delivery agents when a project has an `.agents/` folder:
 
 - No new UI component without the human's approval.
 - Agents do not commit on the protected branch, push to a protected branch, force-push, or merge pull requests.
@@ -38,7 +38,7 @@ The guard source is maintained outside the package at `sources/product-delivery/
 
 ## Shared project data
 
-The team keeps project notes and comms in `.squad/` in the consumer repository. This folder name is intentionally unchanged so existing project records continue to work.
+The team keeps project notes and comms in `.agents/` in the consumer repository. This shares the standard agent-customization root while leaving `.agents/skills/` untouched.
 
 ## Maintaining both packages
 

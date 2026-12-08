@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -9,8 +9,9 @@ const guard = path.resolve('sources/product-delivery/copilot-guard.mjs');
 
 function makeProject() {
   const project = mkdtempSync(path.join(tmpdir(), 'product-delivery-copilot-'));
-  mkdirSync(path.join(project, '.squad'));
-  writeFileSync(path.join(project, '.squad/frontend.md'), [
+  mkdirSync(path.join(project, '.agents'));
+  mkdirSync(path.join(project, '.agents/skills'));
+  writeFileSync(path.join(project, '.agents/frontend.md'), [
     'Component paths: src/components/** (web components)',
     '',
     '## Approved components',
@@ -123,5 +124,15 @@ test('has one generated Copilot agent for every Claude agent with scoped hooks',
     assert.match(header[1], /copilot-guard\.mjs/);
     assert.doesNotMatch(copilotAgent, /\/squad:/, `${filename} does not use the retired skill prefix`);
     assert.doesNotMatch(copilotAgent, /claude --agent/, `${filename} uses Copilot agent IDs`);
+  }
+});
+
+test('leaves the standard .agents/skills subtree untouched', () => {
+  const project = makeProject();
+  try {
+    assert.deepEqual(runGuard(project, 'create', { path: 'src/utils/helper.ts' }), {});
+    assert.equal(existsSync(path.join(project, '.agents/skills')), true);
+  } finally {
+    rmSync(project, { recursive: true, force: true });
   }
 });

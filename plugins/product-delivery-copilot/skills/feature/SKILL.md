@@ -20,7 +20,7 @@ The input is the human's description of the feature. If it's too vague for Pam t
 | has server-side logic | Barry |
 | needs UX design, or has web UI | Frank |
 | has mobile app screens | Moby |
-| changes infrastructure, environments, or the pipeline | Dale |
+| changes infrastructure, environments, or the pipeline | Devon |
 | is user-facing | Eric |
 | (always) | Pam, Sam (a quick domain scan), Archie (the technical plan), Terry, Vera |
 
@@ -29,8 +29,8 @@ The input is the human's description of the feature. If it's too vague for Pam t
 1. **Pam**: write the story or stories and add them to the backlog. If the work competes with what's in progress, Pam asks where it ranks.
 2. **Routing plan**: pick the agents from the table and show the human. Wait for their OK.
 3. **Branch**: create `story/<id>-<short-name>` from main. Every agent commits there.
-4. **Plan each story** with the plan skill: story points, Sam's domain scan, Archie's technical plan, and Frank, Seth, Dave, or Dale where needed. No builder starts until the story is ready.
-5. **Build**: Dave first if the data model changes, then Barry, Frank, and Moby, in parallel once the contract exists. Dale for any infrastructure or pipeline change.
+4. **Plan each story** with the plan skill: story points, Sam's domain scan, Archie's technical plan, and Frank, Seth, Dave, or Devon where needed. No builder starts until the story is ready.
+5. **Build**: Dave first if the data model changes, then Barry, Frank, and Moby, in parallel once the contract exists. Devon for any infrastructure or pipeline change.
 6. **Test**: Terry covers every acceptance criterion and reviews every unit test the builders wrote; Eric covers the journey if it's user-facing.
 7. **Security review**: Seth, if security-relevant.
 8. **Verify**: Vera. On a fail, send each problem to its owner, then have Vera verify again from the start.

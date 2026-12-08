@@ -9,7 +9,7 @@ This workflow belongs to Mira. Run it from a Mira agent session. In Claude Code,
 
 1. **Pick the target**: a story ID, a bug ID, or a release. If the human's request is ambiguous, ask which.
 2. **Make sure the work has stopped.** If agents are still committing to that branch, wait for them to finish, or tell the human what's still running.
-3. **Vera**: verify from the current code on the branch, following her file, and write `.squad/verification/<id>.md`.
+3. **Vera**: verify from the current code on the branch, following her file, and write `.agents/verification/<id>.md`.
 4. **Report**: give the human the verdict with a link to the record. On a fail, list each problem with its owner, and offer to route the fixes through the feature or bug flow.
 
 ## Non-code work
@@ -20,4 +20,4 @@ Vera checks non-code work only when asked, and this is how to ask. Name what to 
 - **Archie's ADRs and architecture**: do they match what was actually built?
 - **Pam's stories**: is every acceptance criterion testable as written?
 
-Vera records the result in `.squad/verification/` the same way, as pass, pass with notes, or fail.
+Vera records the result in `.agents/verification/` the same way, as pass, pass with notes, or fail.

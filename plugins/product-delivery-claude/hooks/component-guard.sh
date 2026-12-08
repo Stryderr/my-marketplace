@@ -2,9 +2,9 @@
 # Hard rule: no new UI component without the human's approval.
 #
 # Blocks a Product Delivery agent's Write that would create a new file under the component paths
-# listed in .squad/frontend.md or .squad/mobile.md ("Component paths: a/**, b/**"),
+# listed in .agents/frontend.md or .agents/mobile.md ("Component paths: a/**, b/**"),
 # unless that file's path appears in the same file's "## Approved components" section.
-# Does nothing for other agents, for existing files, or in projects without .squad/.
+# Does nothing for other agents, for existing files, or in projects without .agents/.
 set -uo pipefail
 
 input="$(cat)"
@@ -19,10 +19,10 @@ file="$(jq -r '.tool_input.file_path // ""' <<<"$input")"
 [ -e "$file" ] && exit 0   # editing an existing file isn't creating a component
 
 project="${CLAUDE_PROJECT_DIR:-$(jq -r '.cwd // ""' <<<"$input")}"
-[ -d "$project/.squad" ] || exit 0
+[ -d "$project/.agents" ] || exit 0
 rel="${file#"$project"/}"
 
-for spec in "$project/.squad/frontend.md" "$project/.squad/mobile.md"; do
+for spec in "$project/.agents/frontend.md" "$project/.agents/mobile.md"; do
   [ -f "$spec" ] || continue
   line="$(grep -m1 -i '^Component paths:' "$spec" || true)"
   [ -n "$line" ] || continue

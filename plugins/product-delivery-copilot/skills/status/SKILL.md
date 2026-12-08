@@ -9,14 +9,14 @@ This workflow belongs to Mira. Run it from a Mira agent session. In Claude Code,
 
 ## 1. Gather
 
-Find the last "Briefing" entry in `.squad/log.md`; everything since then is new. Read:
+Find the last "Briefing" entry in `.agents/log.md`; everything since then is new. Read:
 
-- `.squad/plan.md`: board, milestone progress, risks
-- `.squad/log.md` since the last briefing
+- `.agents/plan.md`: board, milestone progress, risks
+- `.agents/log.md` since the last briefing
 - Comms files with entries since then, especially unanswered `QUESTION` and `BLOCKED` entries
-- `.squad/bugs.md`: open critical and high bugs
-- `.squad/security.md`: open critical and high findings
-- `.squad/verification/`: records written since then, and any fails
+- `.agents/bugs.md`: open critical and high bugs
+- `.agents/security.md`: open critical and high findings
+- `.agents/verification/`: records written since then, and any fails
 - `git log --all` since the last briefing, and any open pull requests waiting for the human to merge
 
 ## 2. Deal with what you can first
@@ -37,4 +37,4 @@ Link to files instead of repeating them. If things are going badly, say so and s
 
 ## 4. Log it
 
-Append a "Briefing" entry to `.squad/log.md` with the date and time, so the next briefing knows where to start.
+Append a "Briefing" entry to `.agents/log.md` with the date and time, so the next briefing knows where to start.

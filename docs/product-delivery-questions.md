@@ -7,7 +7,7 @@
 ## Status, 2026-11-22
 
 **Applied:**
-- **Whole team:** X1, X2, X4, X5, X8, X9, X10, X11, X12. For X5, hooks now enforce the two clearly hard rules: new components and main. X11 added Dale (DevOps), and X12 added Moby (mobile), with UX design staying with Frank.
+- **Whole team:** X1, X2, X4, X5, X8, X9, X10, X11, X12. For X5, hooks now enforce the two clearly hard rules: new components and main. X11 added Devon (DevOps), and X12 added Moby (mobile), with UX design staying with Frank.
 - **Mira:** M1, M3, M4, M5.
 - **Pam:** P3, P4, P6.
 
@@ -23,7 +23,7 @@
 - Which other rules are hard enough for hooks
 - Whether bug fixes also get a planning step with Archie, like stories (from A3)
 
-**Changed since the flight:** deploys moved from Barry to Dale, so B1 is now about Dale.
+**Changed since the flight:** deploys moved from Barry to Devon, so B1 is now about Devon.
 
 **Re-triaged on 2026-11-29**, after your note on F9: project-specific choices are kickoff decisions, not plugin defaults. They're now in the kickoff skill's "Project decisions" table and the owners' files.
 - **Moved to kickoff:** T2, T3, T4, E1, E2, E3, E5, and F9.
@@ -78,7 +78,7 @@ Every rule is currently an instruction in the prompt. Hooks could block some act
 **Answer:** hard Hooks for hard rules if unsure if a rule is "hard", then ask
 
 ### X6 Tool limits per agent
-Every agent has every tool. Tools can't be limited by folder, and every agent needs to write its own `.squad/` files, so real restrictions are limited. One option is to take the shell away from Pam and Sam.
+Every agent has every tool. Tools can't be limited by folder, and every agent needs to write its own `.agents/` files, so real restrictions are limited. One option is to take the shell away from Pam and Sam.
 - a) Keep all tools; the rules live in the prompts. *(current)*
 - b) No shell for Pam and Sam.
 - c) Something else.
@@ -102,11 +102,11 @@ Answered: Mira, Pam, and Vera are she; Sam, Terry, Archie, Seth, Barry, Frank, D
 
 **Answer: a, but terry checks each unit test**
 
-### X10 ★ Is `.squad/` committed to git?
+### X10 ★ Is `.agents/` committed to git?
 The comms files will get long, and they'll be full of Mira's swearing.
-- a) Commit all of `.squad/`. *(current)*
+- a) Commit all of `.agents/`. *(current)*
 - b) Commit everything except `comms/`, which is gitignored.
-- c) Gitignore all of `.squad/`. This loses the history if your disk goes.
+- c) Gitignore all of `.agents/`. This loses the history if your disk goes.
 
 **Answer:**comms files will be committed to the git repo of that project, not this repo
 
@@ -115,11 +115,11 @@ The comms files will get long, and they'll be full of Mira's swearing.
 - b) A new DevOps agent.
 - c) Archie.
 
-**Answer:**I guess there should be a new agent, Dale does devops
+**Answer:**I guess there should be a new agent, Devon does devops
 
 ### X12 More team members later?
 For example a tech writer, a UX designer, DevOps, a data scientist or ML engineer, a mobile developer. Free text.
-**Answer:** Yes, dale for devop., UX designer should be part of the frontend developer, frank. dave is the data engineer. We could use a mobile dev, Moby.
+**Answer:** Yes, devon for devop., UX designer should be part of the frontend developer, frank. dave is the data engineer. We could use a mobile dev, Moby.
 
 ---
 
@@ -167,14 +167,14 @@ She makes small, reversible calls consistent with your past decisions, such as t
 ## Pam (project manager)
 
 ### P1 ★ Where do stories live?
-*Current:* all of them in `.squad/plan.md`, which will get long.
-- a) One file per story (`.squad/stories/S-012.md`), with `plan.md` listing and linking them. *(recommended; matches the small-files approach Sam uses)*
+*Current:* all of them in `.agents/plan.md`, which will get long.
+- a) One file per story (`.agents/stories/S-012.md`), with `plan.md` listing and linking them. *(recommended; matches the small-files approach Sam uses)*
 - b) Keep them in `plan.md`. 
 
 **Answer:** this is a major future topic. stories will be recoreded and moved around. This will be much more in depth, so make sure to ask this again
 
 ### P2 External tracker?
-- a) `.squad/` files only. *(current)*
+- a) `.agents/` files only. *(current)*
 - b) GitHub Issues or Projects
 - c) Jira
 - d) Linear
@@ -220,7 +220,7 @@ She makes small, reversible calls consistent with your past decisions, such as t
 
 ### S3 Reuse knowledge across projects?
 - a) Per project only. *(current)*
-- b) Also keep a personal library, such as `~/.squad/sme/<subject>/`, so the next project in the same domain starts with notes.
+- b) Also keep a personal library, such as `~/.agents/sme/<subject>/`, so the next project in the same domain starts with notes.
 
 **Answer:** a, per project only
 
@@ -255,7 +255,7 @@ Any languages, frameworks, hosting, or cloud providers you prefer or want to avo
 - a) Archie: folder layout and tooling config, with no feature code. *(current)*
 - b) Each builder scaffolds their own part.
 
-**Answer:** Archie lays out the repo and tooling, then Dale adds the pipeline
+**Answer:** Archie lays out the repo and tooling, then Devon adds the pipeline
 
 ### A3 When does Archie review?
 - a) Only when a change touches architecture or contracts. *(current)*
@@ -316,7 +316,7 @@ Seth owns the threat model, security requirements, reviews, scans, security test
 - a) Barry deploys to dev and staging freely. *(current)*
 - b) Ask every time.
 
-**Answer:** Dale deploys to dev and staging freely; production needs my go
+**Answer:** Devon deploys to dev and staging freely; production needs my go
 
 ### B2 Observability by default
 - a) Always add structured logs and health checks; add metrics, tracing, and alerts when the project needs them. *(recommended)*
@@ -480,7 +480,7 @@ Vera independently verifies every story and bug fix before it counts as done:
 - checks that each handoff's claims are true
 - checks the team's rules, such as no weakened tests, Frank's component approvals, Dave's migration rules, and Seth's sign-off
 
-The verdict is pass, pass with notes, or fail, and a record goes in `.squad/verification/`. OK?
+The verdict is pass, pass with notes, or fail, and a record goes in `.agents/verification/`. OK?
 **Answer:** yes, as built
 
 ### V2 What does Vera verify?

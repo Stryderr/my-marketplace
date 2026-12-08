@@ -53,11 +53,11 @@ function checkNewComponent() {
   if (!file) return;
 
   const absolutePath = path.isAbsolute(file) ? path.resolve(file) : path.resolve(cwd, file);
-  if (existsSync(absolutePath) || !existsSync(path.join(project, '.squad'))) return;
+  if (existsSync(absolutePath) || !existsSync(path.join(project, '.agents'))) return;
   const relativePath = toPosix(path.relative(project, absolutePath));
 
   for (const specName of ['frontend.md', 'mobile.md']) {
-    const specPath = path.join(project, '.squad', specName);
+    const specPath = path.join(project, '.agents', specName);
     if (!existsSync(specPath)) continue;
     const contents = readFileSync(specPath, 'utf8');
     const componentLine = contents.match(/^Component paths:\s*(.*)$/im)?.[1];
@@ -75,7 +75,7 @@ function checkNewComponent() {
       ? approvedRemainder
       : approvedRemainder.slice(0, nextHeading);
     if (approvedSection.split(/\r?\n/).some((line) => line.includes(relativePath))) continue;
-    deny(`Product Delivery rule: ${relativePath} would be a new UI component, and it isn't listed under Approved components in .squad/${specName}. Only the human can approve a new component. Send Mira the request marked NEEDS HUMAN DECISION: new component.`);
+    deny(`Product Delivery rule: ${relativePath} would be a new UI component, and it isn't listed under Approved components in .agents/${specName}. Only the human can approve a new component. Send Mira the request marked NEEDS HUMAN DECISION: new component.`);
   }
 }
 
@@ -84,7 +84,7 @@ function checkGitCommand() {
   const command = [toolInput.command, toolInput.script, toolInput.code]
     .find((value) => typeof value === 'string' && value.length > 0);
   if (!command || !/(?:git|gh)/i.test(command)) return;
-  if (!existsSync(path.join(project, '.squad'))) return;
+  if (!existsSync(path.join(project, '.agents'))) return;
 
   let branch = '';
   try {

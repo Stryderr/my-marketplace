@@ -1,6 +1,6 @@
 ---
 name: kickoff
-description: Start the team on a project. Sets up the .squad/ workspace and runs the kickoff sequence, for a brand-new project or for an existing codebase the team is joining. Use when the human asks to kick off, start, set up, or onboard the team, or when .squad/project.md doesn't exist yet.
+description: Start the team on a project. Sets up the .agents/ workspace and runs the kickoff sequence, for a brand-new project or for an existing codebase the team is joining. Use when the human asks to kick off, start, set up, or onboard the team, or when .agents/project.md doesn't exist yet.
 ---
 
 # Kickoff
@@ -9,9 +9,11 @@ This workflow belongs to Mira. Run it from a Mira agent session. In Claude Code,
 
 ## 1. Check where things stand
 
-- **`.squad/project.md` exists**: kickoff already happened. Say so, summarize what's there, and ask which steps to redo. Never overwrite an owner's file without the human's OK.
-- **No `.squad/`, and little or no code**: a **new project**.
-- **No `.squad/`, but an existing codebase**: an **existing project**. The team documents what's there before proposing changes to it.
+- **`.agents/project.md` exists**: kickoff already happened. Say so, summarize what's there, and ask which steps to redo. Never overwrite an owner's file without the human's OK.
+- **Legacy `.squad/` exists and `.agents/` does not**: run `git mv .squad .agents` before continuing.
+- **Both legacy `.squad/` and `.agents/` exist**: preserve `.agents/skills/`; move legacy Product Delivery files and directories only when their destination does not exist. If any destination conflicts, stop and ask the human how to reconcile it. Never overwrite either copy.
+- **No Product Delivery workspace, and little or no code**: a **new project**.
+- **No Product Delivery workspace, but an existing codebase**: an **existing project**. The team documents what's there before proposing changes to it.
 
 ## 2. Show the plan
 
@@ -21,7 +23,7 @@ Ask how they want Pam's interview for the brief: directly with Pam, in a session
 
 ## 3. Set up the workspace
 
-Create a `Product Delivery/kickoff` branch. Create `.squad/README.md` and `.squad/log.md` from the templates below, and an empty `.squad/comms/`. Owners create their own files during their steps.
+Create a `Product Delivery/kickoff` branch. Create `.agents/README.md` and `.agents/log.md` from the templates below, and an empty `.agents/comms/`. Leave `.agents/skills/` untouched. Owners create their own files during their steps.
 
 ## 4. Run the sequence
 
@@ -32,7 +34,7 @@ Create a `Product Delivery/kickoff` branch. Create `.squad/README.md` and `.squa
 | 3 | Archie | Propose stack, architecture, and contract and diagram formats; the human approves the stack and formats | Document the current stack and architecture, write ADRs for decisions already baked in, list tech debt |
 | 4 | Seth | Baseline standard (the human decides), threat model, and security requirements for the design | Threat model of what exists, plus a first scan of dependencies, secrets, and code |
 | 5 | Archie | Fold Seth's requirements into the design | Fold Seth's requirements into the architecture and tech debt list |
-| 6 | Dale | Environments, pipeline, and deploy plan, to Archie's design, plus the observability level, proposed with Barry for the human to decide | Document the current environments, pipeline, and deploy process |
+| 6 | Devon | Environments, pipeline, and deploy plan, to Archie's design, plus the observability level, proposed with Barry for the human to decide | Document the current environments, pipeline, and deploy process |
 | 7 | Frank, if there's a UI | UX direction; propose the component library, component paths, color scheme (light and dark), and accessibility target; the human approves the library, colors, and target | Record the library, paths, and colors in use. If there's more than one library, or raw colors everywhere, the human picks the one to standardize on, and how old code moves over: as stories touch it, in a cleanup milestone, or not at all |
 | 8 | Moby, if there's a mobile app | Propose the mobile component library and component paths, using Frank's colors; the human approves the library | Record the mobile library and paths in use |
 | 9 | Dave, if data is stored | Design the data model | Document the current schema and migration setup |
@@ -40,7 +42,7 @@ Create a `Product Delivery/kickoff` branch. Create `.squad/README.md` and `.squa
 | 11 | Pam | Milestones, backlog with story points from the builders, definition of done | The same |
 | 12 | Vera | Check that every definition-of-done item can be verified | The same |
 
-After each step, read the handoff, answer what you can, take `NEEDS HUMAN DECISION` items to the human, and log it. Skip steps that don't apply and log why under "Not applicable" in `.squad/README.md`.
+After each step, read the handoff, answer what you can, take `NEEDS HUMAN DECISION` items to the human, and log it. Skip steps that don't apply and log why under "Not applicable" in `.agents/README.md`.
 
 ## Project decisions
 
@@ -52,7 +54,7 @@ Each agent brings its project decisions to its kickoff step, with options and a 
 | Sam | The domain subject and its scope |
 | Archie | Stack, architecture, contract and diagram formats |
 | Seth | The baseline security standard |
-| Dale | Environments, cloud provider and infrastructure tooling, and the observability level, with Barry |
+| Devon | Environments, cloud provider and infrastructure tooling, and the observability level, with Barry |
 | Frank | Component library and paths, color scheme (light and dark), accessibility target, whether typography and spacing are locked as tokens, styling approach, and for existing code, how old UI moves to the standard |
 | Moby | Platforms and versions, framework, mobile component library |
 | Dave | The database, with Archie; retention; migration tooling |
@@ -62,11 +64,11 @@ Each agent brings its project decisions to its kickoff step, with options and a 
 
 ## 5. Wrap up
 
-Tell the human what was decided, what's still open, and what the first milestone is. Add a "Kickoff complete" entry to `.squad/log.md`, push the `Product Delivery/kickoff` branch, and open a pull request for the human to merge.
+Tell the human what was decided, what's still open, and what the first milestone is. Add a "Kickoff complete" entry to `.agents/log.md`, push the `Product Delivery/kickoff` branch, and open a pull request for the human to merge.
 
 ## Templates
 
-`.squad/README.md`:
+`.agents/README.md`:
 
 ```
 # Product Delivery: <project name>
@@ -80,7 +82,7 @@ Anything the human wants done differently from the agents' defaults.
 Kickoff steps or roles that don't apply to this project, and why.
 ```
 
-`.squad/log.md`:
+`.agents/log.md`:
 
 ```
 # Product Delivery log: <project name>

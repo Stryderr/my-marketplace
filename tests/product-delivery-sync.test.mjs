@@ -35,13 +35,27 @@ test('Copilot package contains a counterpart for every Claude agent and skill', 
     assert.ok(claudeSkills.length > 0);
 });
 
-test('Copilot agent output uses Copilot invocation syntax and preserves project memory paths', () => {
+test('both packages use .agents project data paths and preserve the standard skills subtree', () => {
+    const claudeMira = readFileSync(path.join(claudeRoot, 'agents/mira.agent.md'), 'utf8');
     const mira = readFileSync(path.join(copilotRoot, 'com.github.copilot/agents/mira.agent.md'), 'utf8');
     assert.match(mira, /copilot --agent mira/);
     assert.doesNotMatch(mira, /claude --agent squad:/);
     assert.doesNotMatch(mira, /\/product-delivery-claude:/);
     assert.doesNotMatch(mira, /\bSquad\b/);
-    assert.match(mira, /\.squad\//);
+    assert.match(claudeMira, /\.agents\//);
+    assert.match(mira, /\.agents\//);
+    assert.doesNotMatch(claudeMira, /\.squad\//);
+    assert.doesNotMatch(mira, /\.squad\//);
+    assert.match(readFileSync(path.join(root, 'README.md'), 'utf8'), /\.agents\/skills/);
+});
+
+test('kickoff explains collision-safe migration and keeps skills in place', () => {
+    const kickoff = readFileSync(path.join(claudeRoot, 'skills/kickoff/SKILL.md'), 'utf8');
+    assert.match(kickoff, /\.agents\/skills/);
+    assert.match(kickoff, /Never overwrite/);
+    assert.match(kickoff, /destination conflicts/);
+    assert.match(kickoff, /Legacy `\.squad\//);
+    assert.match(kickoff, /git mv \.squad \.agents/);
 });
 
 test('each marketplace catalog lists only its platform-specific package', () => {
@@ -57,4 +71,15 @@ test('ordinary prose is not rewritten as a Claude agent namespace', () => {
     const questions = readFileSync(path.join(root, 'docs/product-delivery-questions.md'), 'utf8');
     assert.match(questions, /Whole team:/);
     assert.doesNotMatch(questions, /Whole product-delivery-claude:/);
+});
+
+test('Devon is present in both generated agent packages', () => {
+    const sourceAgentFiles = readdirSync(path.join(claudeRoot, 'agents'));
+    const copilotAgentFiles = readdirSync(path.join(copilotRoot, 'com.github.copilot/agents'));
+    assert.ok(sourceAgentFiles.includes('devon.agent.md'));
+    assert.ok(copilotAgentFiles.includes('devon.agent.md'));
+    const claudeDevon = readFileSync(path.join(claudeRoot, 'agents/devon.agent.md'), 'utf8');
+    const copilotDevon = readFileSync(path.join(copilotRoot, 'com.github.copilot/agents/devon.agent.md'), 'utf8');
+    assert.match(claudeDevon, /name: devon/);
+    assert.match(copilotDevon, /name: devon/);
 });
