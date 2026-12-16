@@ -19,6 +19,8 @@ Every story is planned before any builder gets it. The input is a story ID from 
 | touches auth, permissions, personal data, input handling, integrations, secrets, dependencies, or infrastructure | Seth, for security requirements |
 | changes stored data | Dave |
 | changes infrastructure, environments, or the pipeline | Devon |
+| is risky, hard to undo, or touches production data | Rex, for a risk review |
+| (when `.agents/enterprise.md` exists) | Enzo, to check the technical plan against the guardrails |
 
 Show the human the routing plan and wait for their OK, as for any work involving two or more agents.
 

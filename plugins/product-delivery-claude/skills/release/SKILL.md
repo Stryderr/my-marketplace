@@ -17,14 +17,15 @@ Nobody deploys to production on anyone's say-so but the human's, and auto mode d
 4. **Seth**: security sign-off. Open critical or high findings block the release unless the human accepts the risk.
 5. **Devon**: the deployment plan, the rollback plan, and the version bump the project uses.
 6. **Vera**: confirm the evidence is real and current: the same commit, with fresh runs.
-7. **Mira**: release notes and the CHANGELOG, in a professional voice.
+7. **Rex**: a release risk review: what could go wrong in production that the tests wouldn't catch, and how the team would notice and recover. Open risks rated 6 or above go to the human with the evidence.
+8. **Tress**: release notes and the CHANGELOG, from the merged stories and the verification records, in a professional voice.
 
 ## Decide
 
-8. Present the evidence to the human with your honest recommendation. The human decides go or no-go. A no-go goes back to Pam to re-plan.
+9. Present the evidence to the human with your honest recommendation. The human decides go or no-go. A no-go goes back to Pam to re-plan.
 
 ## Ship
 
-9. **Devon**: deploy, only after the human's explicit go for this release.
-10. **Eric**: run the production smoke suite the human approved. If it fails, tell the human at once, with Devon's rollback plan ready. The human decides whether to roll back.
-11. **Finish**: log the release and tell the human how it went.
+10. **Devon**: deploy, only after the human's explicit go for this release.
+11. **Eric**: run the production smoke suite the human approved. If it fails, tell the human at once, with Devon's rollback plan ready. The human decides whether to roll back.
+12. **Finish**: log the release and tell the human how it went.

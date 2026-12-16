@@ -1,6 +1,6 @@
 # Product Delivery for Copilot
 
-A thirteen-agent software delivery team for GitHub Copilot CLI and VS Code, led by Mira. The team covers the lifecycle from project kickoff and planning through implementation, testing, verification, and release.
+A software delivery team for GitHub Copilot CLI and VS Code, led by Mira. The team covers the lifecycle from project kickoff, requirements, and planning through implementation, testing, verification, release, and documentation.
 
 ## Install
 
@@ -25,7 +25,7 @@ For projects with existing Product Delivery records, use the kickoff migration s
 
 ## Team and workflows
 
-The package includes Mira, Pam, Sam, Archie, Seth, Barry, Frank, Moby, Dave, Devon, Terry, Eric, and Vera. Mira coordinates specialists. Workflow skills cover kickoff, planning, features, bugs, verification, questions, releases, status, wrap-up, retrospectives, and archiving.
+The package includes Mira, Pam, Sam, Bea, Archie, Enzo, Seth, Rex, Barry, Frank, Moby, Dave, Devon, Terry, Eric, Vera, Tress, and Optimus. Mira coordinates specialists. Workflow skills cover kickoff, planning, specs, features, bugs, code review, standards, consistency audits, systematic debugging, verification, questions, releases, status, wrap-up, retrospectives, and archiving. The advisory session-start and commit-message hooks are Claude Code only.
 
 ## Hard-rule hooks
 

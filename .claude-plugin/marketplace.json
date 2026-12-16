@@ -10,8 +10,8 @@
   "plugins": [
     {
       "name": "product-delivery-claude",
-      "description": "A thirteen-agent software development team for Claude Code, covering the whole lifecycle, led by Mira, with workflow skills and hard-rule hooks.",
-      "version": "0.1.0",
+      "description": "A full software delivery team for Claude Code, covering the whole lifecycle from requirements and risk through build, test, release, and docs, led by Mira, with workflow skills and hooks.",
+      "version": "0.2.0",
       "source": "./plugins/product-delivery-claude"
     }
   ]

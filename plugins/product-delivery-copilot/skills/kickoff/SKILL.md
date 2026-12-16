@@ -31,16 +31,21 @@ Create a `Product Delivery/kickoff` branch. Create `.agents/README.md` and `.age
 | --- | --- | --- | --- |
 | 1 | Pam | Brief, from the human's answers | Brief, including what the product does today and what's changing |
 | 2 | Sam | Research the domain | Research the domain |
-| 3 | Archie | Propose stack, architecture, and contract and diagram formats; the human approves the stack and formats | Document the current stack and architecture, write ADRs for decisions already baked in, list tech debt |
-| 4 | Seth | Baseline standard (the human decides), threat model, and security requirements for the design | Threat model of what exists, plus a first scan of dependencies, secrets, and code |
-| 5 | Archie | Fold Seth's requirements into the design | Fold Seth's requirements into the architecture and tech debt list |
-| 6 | Devon | Environments, pipeline, and deploy plan, to Archie's design, plus the observability level, proposed with Barry for the human to decide | Document the current environments, pipeline, and deploy process |
-| 7 | Frank, if there's a UI | UX direction; propose the component library, component paths, color scheme (light and dark), and accessibility target; the human approves the library, colors, and target | Record the library, paths, and colors in use. If there's more than one library, or raw colors everywhere, the human picks the one to standardize on, and how old code moves over: as stories touch it, in a cleanup milestone, or not at all |
-| 8 | Moby, if there's a mobile app | Propose the mobile component library and component paths, using Frank's colors; the human approves the library | Record the mobile library and paths in use |
-| 9 | Dave, if data is stored | Design the data model | Document the current schema and migration setup |
-| 10 | Terry and Eric, in parallel | Test strategy; E2E plan | The same, starting from the existing tests, with a baseline of what passes today |
-| 11 | Pam | Milestones, backlog with story points from the builders, definition of done | The same |
-| 12 | Vera | Check that every definition-of-done item can be verified | The same |
+| 3 | Bea | Turn the brief into the first requirements register and process map | Record what the product does today as requirements and a process map |
+| 4 | Enzo | Set principles and technology standards with the human, if there is a wider portfolio of systems to align with; otherwise log "not applicable" | Record the standards the product already follows, and where it deviates from them |
+| 5 | Archie | Propose stack, architecture, and contract and diagram formats; the human approves the stack and formats Also write `.agents/standards.md`: the project's lint, format, naming, and commit conventions, as additions to the `standards` skill. | Document the current stack and architecture, write ADRs for decisions already baked in, list tech debt Also write `.agents/standards.md` from the conventions the code already follows. |
+| 6 | Seth | Baseline standard (the human decides), threat model, and security requirements for the design | Threat model of what exists, plus a first scan of dependencies, secrets, and code |
+| 7 | Archie | Fold Seth's requirements into the design | Fold Seth's requirements into the architecture and tech debt list |
+| 8 | Devon | Environments, pipeline, and deploy plan, to Archie's design, plus the observability level, proposed with Barry for the human to decide | Document the current environments, pipeline, and deploy process |
+| 9 | Frank, if there's a UI | UX direction; propose the component library, component paths, color scheme (light and dark), and accessibility target; the human approves the library, colors, and target | Record the library, paths, and colors in use. If there's more than one library, or raw colors everywhere, the human picks the one to standardize on, and how old code moves over: as stories touch it, in a cleanup milestone, or not at all |
+| 10 | Moby, if there's a mobile app | Propose the mobile component library and component paths, using Frank's colors; the human approves the library | Record the mobile library and paths in use |
+| 11 | Dave, if data is stored | Design the data model | Document the current schema and migration setup |
+| 12 | Terry and Eric, in parallel | Test strategy; E2E plan | The same, starting from the existing tests, with a baseline of what passes today |
+| 13 | Tress | Docs plan: where docs live, the style, and a README skeleton | Inventory the existing docs and mark the stale ones |
+| 14 | Optimus, existing project only | Not applicable until there is code | Baseline performance, and list duplication, dead code, and hot spots as the first refactor backlog |
+| 15 | Rex | First risk register, from the brief, the design, and the threat model | Risk register for what exists: fragile areas, debt, and unknowns |
+| 16 | Pam | Milestones, backlog with story points from the builders, definition of done | The same |
+| 17 | Vera | Check that every definition-of-done item can be verified | The same |
 
 After each step, read the handoff, answer what you can, take `NEEDS HUMAN DECISION` items to the human, and log it. Skip steps that don't apply and log why under "Not applicable" in `.agents/README.md`.
 
@@ -51,8 +56,10 @@ Each agent brings its project decisions to its kickoff step, with options and a 
 | Agent | Brings to kickoff |
 | --- | --- |
 | Pam | How the brief interview happens; the definition of done |
+| Bea | Who the stakeholders are, and whose requirements win when they conflict |
 | Sam | The domain subject and its scope |
-| Archie | Stack, architecture, contract and diagram formats |
+| Enzo | The principles and technology standards, and whether there is a wider portfolio to align with |
+| Archie | Stack, architecture, contract and diagram formats, and the project standards in `.agents/standards.md` |
 | Seth | The baseline security standard |
 | Devon | Environments, cloud provider and infrastructure tooling, and the observability level, with Barry |
 | Frank | Component library and paths, color scheme (light and dark), accessibility target, whether typography and spacing are locked as tokens, styling approach, and for existing code, how old UI moves to the standard |
@@ -60,6 +67,9 @@ Each agent brings its project decisions to its kickoff step, with options and a 
 | Dave | The database, with Archie; retention; migration tooling |
 | Terry | Coverage target, tests before or alongside the build, performance testing scope |
 | Eric | E2E tooling for each platform, browser and device matrix, visual regression, the production smoke suite |
+| Rex | How much risk review: every story, only risky ones, or releases only |
+| Tress | Where docs live, whether there is a docs site, and the style |
+| Optimus | Performance targets worth baselining, and how refactors are scheduled: with stories, in a cleanup milestone, or not at all |
 | Vera | Whether every definition-of-done item can actually be verified |
 
 ## 5. Wrap up

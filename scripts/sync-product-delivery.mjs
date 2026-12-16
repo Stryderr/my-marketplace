@@ -50,7 +50,7 @@ function brand(text) {
         .replace(/\/squad:/g, '/product-delivery-claude:')
         .replace(/\bclaude --agent squad:([a-z-]+)/g, 'claude --agent product-delivery-claude:$1')
         .replace(/\bsquad\b/gi, 'Product Delivery')
-        .replace(/\ba thirteen-person software development Product Delivery\b/gi, 'a thirteen-person software delivery team')
+        .replace(/\ba (?:thirteen|eighteen)-person software development Product Delivery\b/gi, 'a software delivery team')
         .replace(/\bthe Product Delivery's\b/gi, "the team's")
         .replace(/\bProduct Delivery's\b/gi, "team's")
         .replace(/\bProduct Delivery members\b/gi, 'team members')
