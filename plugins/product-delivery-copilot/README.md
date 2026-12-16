@@ -25,7 +25,7 @@ For projects with existing Product Delivery records, use the kickoff migration s
 
 ## Team and workflows
 
-The package includes Mira, Pam, Sam, Bea, Archie, Enzo, Seth, Rex, Barry, Frank, Moby, Dave, Devon, Terry, Eric, Vera, Tress, and Optimus. Mira coordinates specialists. Workflow skills cover kickoff, planning, specs, features, bugs, code review, standards, consistency audits, systematic debugging, verification, questions, releases, status, wrap-up, retrospectives, and archiving. The advisory session-start and commit-message hooks are Claude Code only.
+The package includes Mira, Pia, Pam, Sam, Bea, Archie, Enzo, Seth, Rex, Cora, Barry, Frank, Moby, Dave, Devon, Terry, Eric, Ally, Vera, Rhea, Sasha, Sue, Optimus, Tress, and Dana. Mira coordinates specialists. Workflow skills cover discovery, kickoff, planning, specs, features, bugs, incidents, support, code review, standards, consistency and accessibility audits, compliance reviews, systematic debugging, verification, questions, releases, status, wrap-up, retrospectives, and archiving. The advisory session-start and commit-message hooks are Claude Code only.
 
 ## Hard-rule hooks
 

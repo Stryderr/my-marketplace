@@ -1,6 +1,6 @@
 # Product Delivery for Claude Code
 
-A software delivery team led by Mira. The agents cover the lifecycle from project kickoff, requirements, and planning through implementation, testing, verification, release, and documentation. Project notes and comms live in `.agents/` in the consumer repository.
+A software delivery team led by Mira. The agents cover the lifecycle from project kickoff, requirements, and planning through implementation, testing, verification, release, support, and reliability. Project notes and comms live in `.agents/` in the consumer repository.
 
 ## Install
 
@@ -26,13 +26,14 @@ The team, by stage of the lifecycle:
 | Stage | Agents |
 | --- | --- |
 | Lead | Mira |
-| Discover and define | Pam (project manager), Sam (domain expert), Bea (business analyst) |
-| Design | Archie (architect), Enzo (enterprise architect), Seth (security), Rex (risk) |
+| Discover and define | Pia (product manager), Pam (project manager), Sam (domain expert), Bea (business analyst) |
+| Design | Archie (architect), Enzo (enterprise architect), Seth (security), Rex (risk), Cora (compliance and privacy) |
 | Build | Barry (backend), Frank (frontend and UX), Moby (mobile), Dave (data), Devon (DevOps) |
-| Test and verify | Terry (QA), Eric (end-to-end), Vera (verification) |
-| Improve and document | Optimus (refactoring and performance), Tress (technical writer) |
+| Test and verify | Terry (QA), Eric (end-to-end), Ally (accessibility), Vera (verification) |
+| Release and operate | Rhea (release manager), Sasha (reliability), Sue (support) |
+| Improve and learn | Optimus (refactoring and performance), Tress (technical writer), Dana (analytics) |
 
-Mira coordinates the specialists. Workflow skills cover kickoff, planning, specs, features, bugs, code review, standards, consistency audits, systematic debugging, verification, questions, releases, status, wrap-up, retrospectives, and archiving.
+Mira coordinates the specialists. Workflow skills cover discovery, kickoff, planning, specs, features, bugs, incidents, support, code review, standards, consistency and accessibility audits, compliance reviews, systematic debugging, verification, questions, releases, status, wrap-up, retrospectives, and archiving.
 
 ## Hooks
 

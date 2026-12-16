@@ -93,7 +93,7 @@ test('hooks.json registers the guards and the advisory hooks, and every script e
 
 test('every agent has its own comms-ready definition and the new roster is complete', () => {
   const agents = readdirSync(path.join(root, 'agents')).filter((f) => f.endsWith('.agent.md')).map((f) => f.replace('.agent.md', ''));
-  for (const name of ['bea', 'rex', 'enzo', 'tress', 'optimus']) assert.ok(agents.includes(name), `${name} is missing`);
+  for (const name of ['bea', 'rex', 'enzo', 'tress', 'optimus', 'pia', 'sasha', 'sue', 'cora', 'dana', 'rhea', 'ally']) assert.ok(agents.includes(name), `${name} is missing`);
   const reference = readFileSync(path.join(root, 'shared/product-delivery-reference.md'), 'utf8');
   for (const name of agents) {
     assert.match(reference, new RegExp(`\\| ${name[0].toUpperCase()}${name.slice(1)} \\|`), `${name} is not in the team table`);
@@ -110,7 +110,31 @@ test('every skill has frontmatter with a name that matches its folder', () => {
     assert.match(text, new RegExp(`^---\\r?\\nname: ${dir}\\r?\\n`), `${dir}: name does not match its folder`);
     assert.match(text, /^description: .{40,}/m, `${dir}: description is missing or too short`);
   }
-  for (const skill of ['spec', 'standards', 'code-review', 'consistency-audit', 'systematic-debugging']) {
+  for (const skill of ['spec', 'standards', 'code-review', 'consistency-audit', 'systematic-debugging', 'discover', 'incident', 'support', 'compliance-review', 'accessibility-audit']) {
     assert.ok(existsSync(path.join(skillsDir, skill, 'SKILL.md')), `${skill} is missing`);
+  }
+});
+
+test('the shared block stays compact however large the team gets', () => {
+  const reference = readFileSync(path.join(root, 'shared/product-delivery-reference.md'), 'utf8');
+  assert.ok(reference.length < 9000, `shared block is ${reference.length} bytes; move detail into the kickoff workspace map instead`);
+});
+
+test('every file in the shared workspace table is described in the kickoff workspace map', () => {
+  const reference = readFileSync(path.join(root, 'shared/product-delivery-reference.md'), 'utf8');
+  const kickoff = readFileSync(path.join(root, 'skills/kickoff/SKILL.md'), 'utf8');
+  const mapStart = kickoff.indexOf('## Workspace map');
+  assert.ok(mapStart > 0, 'kickoff has no workspace map');
+  const map = kickoff.slice(mapStart);
+  const paths = [...reference.matchAll(/^\| `(\.agents\/[^`]+)` \|/gm)].map((m) => m[1]);
+  assert.ok(paths.length > 25, 'expected the workspace table to list the team files');
+  for (const p of paths) assert.ok(map.includes(`\`${p}\``), `${p} is missing from the kickoff workspace map`);
+});
+
+test('every agent lists its owned file in the shared workspace table', () => {
+  const reference = readFileSync(path.join(root, 'shared/product-delivery-reference.md'), 'utf8');
+  const owned = { pia: 'product', sasha: 'reliability', sue: 'support', cora: 'compliance', dana: 'analytics', rhea: 'releases', ally: 'accessibility' };
+  for (const [agent, file] of Object.entries(owned)) {
+    assert.match(reference, new RegExp(`\\\`\\.agents/${file}\\.md\\\` \\| ${agent[0].toUpperCase()}${agent.slice(1)} \\|`), `${file}.md is not owned by ${agent}`);
   }
 });

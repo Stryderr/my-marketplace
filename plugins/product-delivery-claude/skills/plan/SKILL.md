@@ -15,7 +15,9 @@ Every story is planned before any builder gets it. The input is a story ID from 
 | --- | --- |
 | (always) | Pam, Sam (a quick domain scan), Archie (the technical plan) |
 | involves domain rules, terms, or regulations | Sam, in depth |
-| has UI or a user-facing flow | Frank, for UX |
+| has UI or a user-facing flow | Frank, for UX, and Ally, for an accessibility review of the design |
+| collects, stores, shares, or exposes personal or regulated data | Cora, for a compliance review |
+| has a user-facing outcome that should be measured | Dana, to add the events to the tracking plan |
 | touches auth, permissions, personal data, input handling, integrations, secrets, dependencies, or infrastructure | Seth, for security requirements |
 | changes stored data | Dave |
 | changes infrastructure, environments, or the pipeline | Devon |
@@ -29,7 +31,7 @@ Show the human the routing plan and wait for their OK, as for any work involving
 1. **Pam**: make the acceptance criteria testable, with unhappy paths covered, and get story points from the builders who'll do the work. Split anything above 8.
 2. **Sam**: a quick domain scan, or a deep check if the story involves domain rules.
 3. **Archie**: write the technical plan into the story: the approach, the components and files affected, contract changes, the existing code it reuses, and the risks.
-4. **Frank, Seth, Dave, Devon**: add their part to the plan, only where the table says they're needed.
+4. **Frank, Seth, Dave, Devon, Rex, Cora, Ally, Dana**: add their part to the plan, only where the table says they're needed.
 5. **Ready**: once all of that is in, Pam marks the story ready.
 6. **Report**: tell the human the plan in a few lines, with the points, the risks, and anything that needs their decision.
 
