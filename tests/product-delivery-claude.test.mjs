@@ -78,7 +78,7 @@ test('session-start: silent without .agents/, orients with it', () => {
   const advice = runHook('session-start', { cwd: project });
   assert.equal(advice.hookEventName, 'SessionStart');
   assert.match(advice.additionalContext, /\.agents\/standards\.md`; they add to/);
-  assert.match(advice.additionalContext, /Story S-1 merged/);
+  assert.doesNotMatch(advice.additionalContext, /Story S-1 merged|Kickoff complete/, 'file contents must not be echoed into the agent context');
 });
 
 test('hooks.json registers the guards and the advisory hooks, and every script exists', () => {

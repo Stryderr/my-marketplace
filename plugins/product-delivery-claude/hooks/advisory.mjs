@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 // Advisory hooks for Product Delivery. They add context for the agent and never
-// block anything; the hard rules live in git-guard.sh and component-guard.sh.
+// block anything, and they only ever emit fixed text: nothing read from project files
+// is copied into the agent's context; the hard rules live in git-guard.sh and component-guard.sh.
 //
 //   advisory.mjs session-start   SessionStart: point the agent at the project's records
 //   advisory.mjs pre-bash        PreToolUse (Bash): commit-message hygiene, pre-push standards check
 //
 // Does nothing in projects without .agents/, and, for pre-bash, for other plugins' agents.
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
@@ -56,11 +57,6 @@ export function sessionStartAdvice(project) {
   lines.push(existsSync(path.join(project, '.agents/standards.md'))
     ? "Project standards are in `.agents/standards.md`; they add to the `standards` skill's constitution."
     : "No `.agents/standards.md` yet: the `standards` skill's generic constitution applies on its own.");
-  const logFile = path.join(project, '.agents/log.md');
-  if (existsSync(logFile)) {
-    const heads = readFileSync(logFile, 'utf8').split(/\r?\n/).filter((l) => l.startsWith('### ')).slice(-3);
-    if (heads.length) lines.push(`Recent log entries: ${heads.map((h) => h.replace(/^###\s*/, '')).join('; ')}.`);
-  }
   return lines.join(' ');
 }
 
