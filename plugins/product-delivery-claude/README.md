@@ -1,6 +1,6 @@
 # Product Delivery for Claude Code
 
-A thirteen-agent software delivery team led by Mira. The agents cover the lifecycle from project kickoff and planning through implementation, testing, verification, and release. Project notes and comms live in `.agents/` in the consumer repository.
+A software delivery team led by Mira. The agents cover the lifecycle from project kickoff, requirements, and planning through implementation, testing, verification, release, support, and reliability. Project notes and comms live in `.agents/` in the consumer repository.
 
 ## Install
 
@@ -21,7 +21,23 @@ For projects with existing Product Delivery records, use the kickoff migration s
 
 ## Team and workflows
 
-The package includes Mira, Pam, Sam, Archie, Seth, Barry, Frank, Moby, Dave, Devon, Terry, Eric, and Vera. Mira coordinates specialists and the workflow skills cover kickoff, planning, features, bugs, verification, questions, releases, status, wrap-up, retrospectives, and archiving.
+The team, by stage of the lifecycle:
+
+| Stage | Agents |
+| --- | --- |
+| Lead | Mira |
+| Discover and define | Pia (product manager), Pam (project manager), Sam (domain expert), Bea (business analyst) |
+| Design | Archie (architect), Enzo (enterprise architect), Seth (security), Rex (risk), Cora (compliance and privacy) |
+| Build | Barry (backend), Frank (frontend and UX), Moby (mobile), Dave (data), Devon (DevOps) |
+| Test and verify | Terry (QA), Eric (end-to-end), Ally (accessibility), Vera (verification) |
+| Release and operate | Rhea (release manager), Sasha (reliability), Sue (support) |
+| Improve and learn | Optimus (refactoring and performance), Tress (technical writer), Dana (analytics) |
+
+Mira coordinates the specialists. Workflow skills cover discovery, kickoff, planning, specs, features, bugs, incidents, support, code review, standards, consistency and accessibility audits, compliance reviews, systematic debugging, verification, questions, releases, status, wrap-up, retrospectives, and archiving.
+
+## Hooks
+
+Two hooks enforce hard rules for Product Delivery agents: no new UI component without the human's approval, and no commits, pushes, force-pushes, or merges on main. Two more are advisory only and never block: a session-start orientation, and commit-message and pre-push reminders from the `standards` skill. All of them do nothing in a project without `.agents/`.
 
 ## Shared project data
 

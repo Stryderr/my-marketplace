@@ -46,7 +46,7 @@ jobs:
           done
 
       - name: Product Delivery behavior and package tests
-        run: node --test tests/product-delivery-sync.test.mjs tests/product-delivery-copilot.test.mjs
+        run: node --test tests/product-delivery-sync.test.mjs tests/product-delivery-copilot.test.mjs tests/product-delivery-claude.test.mjs
 
       - name: Claude hooks parse as Bash
         run: bash -n plugins/product-delivery-claude/hooks/component-guard.sh plugins/product-delivery-claude/hooks/git-guard.sh

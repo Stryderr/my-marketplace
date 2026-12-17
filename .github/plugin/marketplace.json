@@ -10,8 +10,8 @@
   "plugins": [
     {
       "name": "product-delivery-copilot",
-      "description": "A thirteen-agent software development team for GitHub Copilot CLI and VS Code, with portable workflow skills and Copilot-specific custom agents.",
-      "version": "0.1.0",
+      "description": "A full software delivery team for GitHub Copilot CLI and VS Code, with portable workflow skills and Copilot-specific custom agents.",
+      "version": "0.3.0",
       "source": "./plugins/product-delivery-copilot"
     }
   ]

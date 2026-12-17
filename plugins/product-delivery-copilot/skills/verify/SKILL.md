@@ -19,5 +19,7 @@ Vera checks non-code work only when asked, and this is how to ask. Name what to 
 - **Sam's notes**: do the sources exist, and do they say what the notes claim?
 - **Archie's ADRs and architecture**: do they match what was actually built?
 - **Pam's stories**: is every acceptance criterion testable as written?
+- **Specs** (`.agents/specs/`): every requirement testable, nothing contradicting anything else, no placeholders, no scope creep, and no ambiguity a builder would have to guess at.
+- **Tress's docs**: do the documented commands and examples actually run and give the output the docs say?
 
 Vera records the result in `.agents/verification/` the same way, as pass, pass with notes, or fail.

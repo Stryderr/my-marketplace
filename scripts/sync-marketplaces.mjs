@@ -20,7 +20,7 @@ const copilotCatalog = {
         ? {
             ...plugin,
             name: 'product-delivery-copilot',
-            description: 'A thirteen-agent software development team for GitHub Copilot CLI and VS Code, with portable workflow skills and Copilot-specific custom agents.',
+            description: 'A full software delivery team for GitHub Copilot CLI and VS Code, with portable workflow skills and Copilot-specific custom agents.',
             source: './plugins/product-delivery-copilot',
         }
         : plugin),

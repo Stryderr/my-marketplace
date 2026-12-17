@@ -1,6 +1,13 @@
 {
-  "description": "Product Delivery hard rules: no new UI component without the human's approval, and no Product Delivery agent commits to, pushes to, force-pushes, or merges into main.",
+  "description": "Product Delivery hooks. Hard rules: no new UI component without the human's approval, and no Product Delivery agent commits to, pushes to, force-pushes, or merges into main. Advisory: session-start orientation, commit-message hygiene, and a standards reminder before a push.",
   "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/advisory.mjs\" session-start" }
+        ]
+      }
+    ],
     "PreToolUse": [
       {
         "matcher": "Write",
@@ -11,7 +18,8 @@
       {
         "matcher": "Bash",
         "hooks": [
-          { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}\"/hooks/git-guard.sh" }
+          { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}\"/hooks/git-guard.sh" },
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/advisory.mjs\" pre-bash" }
         ]
       }
     ]
