@@ -35,6 +35,14 @@ The team, by stage of the lifecycle:
 
 Mira coordinates the specialists. Workflow skills cover discovery, kickoff, planning, specs, features, bugs, incidents, support, code review, standards, consistency and accessibility audits, compliance reviews, systematic debugging, verification, questions, releases, status, wrap-up, retrospectives, and archiving.
 
+## Choosing a tracker
+
+At kickoff you choose where stories, bugs and docs live: local `.agents/` files (the default), or Azure DevOps. For Azure DevOps the team asks for your organization URL and project, then records stories, bugs, comments and board moves there. It needs the `az` CLI with the `azure-devops` extension and a personal access token in the `AZURE_DEVOPS_EXT_PAT` environment variable. The token is never written to a file. The `tracker` skill has the details.
+
+## Features and the optimization gate
+
+A feature works on a `feature/<id>` branch, with a `story/<id>` branch for each story. Each story loops through build and test until its acceptance criteria pass, then is verified and accepted. When every story is accepted, Optimus reviews the combined diff once. On a pass, Mira opens a single pull request to main. On a fail, Optimus files bugs and the work goes back through build and test.
+
 ## Hooks
 
 Two hooks enforce hard rules for Product Delivery agents: no new UI component without the human's approval, and no commits, pushes, force-pushes, or merges on main. Two more are advisory only and never block: a session-start orientation, and commit-message and pre-push reminders from the `standards` skill. All of them do nothing in a project without `.agents/`.
