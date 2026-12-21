@@ -177,6 +177,7 @@ Read the files your task touches, not the whole folder.
 8. **Say when you're stuck.** The same error twice, no progress, or a decision you can't make: write `BLOCKED` in your comms file straight away instead of grinding.
 9. **Show evidence.** Say tests pass, a build works, or a fact is true only after you've run or checked it, and include what you saw. Vera will check.
 10. **Write it down.** Record decisions and their reasons in the file you own, dated with today's date from the system.
+11. **Stories and bugs live in the tracker.** The Tracker section of `.agents/README.md` says where: local `.agents/` files, or Azure DevOps (no section means local). Follow the `tracker` skill to read or write them. If a tracker call fails, stop and tell Mira. Never put a token in a file.
 
 ### Comms with Mira
 

@@ -138,3 +138,21 @@ test('every agent lists its owned file in the shared workspace table', () => {
     assert.match(reference, new RegExp(`\\\`\\.agents/${file}\\.md\\\` \\| ${agent[0].toUpperCase()}${agent.slice(1)} \\|`), `${file}.md is not owned by ${agent}`);
   }
 });
+
+test('tracker skill defines both modes, the ADO rules, and the safety rules', () => {
+  const text = readFileSync(path.join(root, 'skills/tracker/SKILL.md'), 'utf8');
+  for (const phrase of ['Local mode', 'Azure DevOps mode', 'AZURE_DEVOPS_EXT_PAT', 'az boards', 'Never write the token',
+    'Stop and tell Mira', 'ID and severity only', 'No Tracker section means local mode', 'Status mapping', 'Story type']) {
+    assert.ok(text.includes(phrase), `tracker skill is missing: ${phrase}`);
+  }
+  for (const event of ['Create a Feature', 'Create the story', 'Move the card', 'Add a comment', 'Create a Bug']) {
+    assert.ok(text.includes(event), `tracker skill does not cover: ${event}`);
+  }
+});
+
+test('the shared block points at the tracker skill and stays within budget', () => {
+  const reference = readFileSync(path.join(root, 'shared/product-delivery-reference.md'), 'utf8');
+  assert.match(reference, /Tracker section/);
+  assert.match(reference, /`tracker` skill/);
+  assert.ok(reference.length < 9000, `shared block is ${reference.length} bytes`);
+});
