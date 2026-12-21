@@ -175,3 +175,23 @@ test('workflows that touch stories or bugs defer to the tracker skill', () => {
     assert.match(text, /`tracker` skill/, `${agent} does not mention the tracker skill`);
   }
 });
+
+test('feature uses a feature branch, an explicit loop, and a once-per-feature optimization gate', () => {
+  const text = readFileSync(path.join(root, 'skills/feature/SKILL.md'), 'utf8');
+  for (const phrase of ['feature/<id>', 'story/<id>', 'Optimization gate', 'Optimus', 'combined diff', 'single pull request',
+    'until every acceptance criterion passes', 'escalate to the human', '`tracker` skill']) {
+    assert.ok(text.includes(phrase), `feature is missing: ${phrase}`);
+  }
+  assert.ok(text.indexOf('Optimization gate') > text.indexOf('Accept'), 'the gate comes after acceptance');
+  assert.ok(text.indexOf('Optimization gate') < text.indexOf('Finish'), 'the gate comes before the pull request');
+});
+
+test('Optimus describes the gate, and the shared PR rule waits for it', () => {
+  const optimus = readFileSync(path.join(root, 'agents/optimus.agent.md'), 'utf8');
+  assert.match(optimus, /feature gate/i);
+  assert.match(optimus, /files? (a )?bugs?/i);
+  assert.match(optimus, /never fix|doesn't fix|does not fix/i);
+  const reference = readFileSync(path.join(root, 'shared/product-delivery-reference.md'), 'utf8');
+  assert.match(reference, /optimization gate passes/);
+  assert.ok(reference.length < 9000);
+});
