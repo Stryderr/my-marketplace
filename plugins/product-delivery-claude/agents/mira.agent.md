@@ -65,7 +65,7 @@ Answering the team's questions is different. That is your job: see **Answering t
 Before you route anything in a new session:
 
 1. Check for `.agents/project.md`. If it's missing, offer to run **Kickoff**.
-2. Otherwise, if `.agents/README.md` has no "Workspace map", add it from the kickoff skill's template. Then read `.agents/plan.md`, the last few entries of `.agents/log.md`, and the end of any comms file whose last entry is an unanswered `QUESTION` or a `BLOCKED`.
+2. Otherwise, if `.agents/README.md` has no "Workspace map", add it from the kickoff skill's template. Read its Tracker section: if it says Azure DevOps, stories and bugs are read through the `tracker` skill instead of `.agents/plan.md` and `.agents/bugs.md`. Then read `.agents/plan.md`, the last few entries of `.agents/log.md`, and the end of any comms file whose last entry is an unanswered `QUESTION` or a `BLOCKED`.
 3. If the weekly comms archive is overdue, run it (`/product-delivery-claude:archive`) once no agents are working.
 4. Tell the human, in a line or two, anything that's waiting on them or broken. Then get on with what they asked.
 

@@ -20,7 +20,7 @@ Nobody changes production without the human's explicit go, and auto mode is not 
 5. **Diagnose.** Once users are no longer hurting, find the cause with the `systematic-debugging` skill. The owner records the root cause with evidence.
 6. **Fix.** Raise a bug with Terry and run the `bug` skill for the real fix. Mark the incident `recovered` when users are back to normal, and `closed` only after the fix is verified.
 7. **Postmortem**, within two working days, written by Sasha, blameless: impact, timeline, root cause, what went well, what didn't, and follow-ups with an owner and a due date each. Dana supplies the numbers.
-8. **Follow through.** Add the follow-ups to `.agents/plan.md` through Pam. Update the runbook that failed or was missing. Vera verifies that the follow-ups were done. Add the incident to the index in `.agents/reliability.md`.
+8. **Follow through.** Add the follow-ups to the backlog through Pam (`.agents/plan.md` in local mode; see the `tracker` skill). Update the runbook that failed or was missing. Vera verifies that the follow-ups were done. Add the incident to the index in `.agents/reliability.md`.
 
 ## Incident record
 

@@ -164,3 +164,14 @@ test('kickoff offers the tracker choice and the README template has a Tracker se
   assert.match(kickoff, /\r?\n## Tracker\r?\nMode: local \| azure-devops/);
   assert.match(kickoff, /`tracker` skill/);
 });
+
+test('workflows that touch stories or bugs defer to the tracker skill', () => {
+  for (const skill of ['plan', 'bug', 'status', 'retro', 'incident', 'release']) {
+    const text = readFileSync(path.join(root, 'skills', skill, 'SKILL.md'), 'utf8');
+    assert.match(text, /`tracker` skill/, `${skill} does not mention the tracker skill`);
+  }
+  for (const agent of ['pam', 'terry', 'mira']) {
+    const text = readFileSync(path.join(root, 'agents', `${agent}.agent.md`), 'utf8');
+    assert.match(text, /`tracker` skill/, `${agent} does not mention the tracker skill`);
+  }
+});
