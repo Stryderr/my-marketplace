@@ -195,3 +195,41 @@ test('Optimus describes the gate, and the shared PR rule waits for it', () => {
   assert.match(reference, /optimization gate passes/);
   assert.ok(reference.length < 9000);
 });
+
+test('review fixes: no unqualified writes to bugs.md, a named merger, a Mira lane that knows the gate', () => {
+  const allowed = new Set(['skills/kickoff/SKILL.md', 'skills/tracker/SKILL.md', 'shared/product-delivery-reference.md']);
+  const files = [...readdirSync(path.join(root, 'agents')).map((f) => `agents/${f}`), ...readdirSync(path.join(root, 'skills')).map((d) => `skills/${d}/SKILL.md`)];
+  for (const file of files) {
+    const text = readFileSync(path.join(root, file), 'utf8');
+    if (allowed.has(file) || !text.includes('bugs.md')) continue;
+    assert.match(text, /`tracker` skill/, `${file} mentions bugs.md without the tracker skill`);
+  }
+  for (const file of ['agents/eric.agent.md', 'skills/systematic-debugging/SKILL.md']) {
+    assert.match(readFileSync(path.join(root, file), 'utf8'), /`tracker` skill/, `${file} must defer to the tracker skill`);
+  }
+  const terry = readFileSync(path.join(root, 'agents/terry.agent.md'), 'utf8');
+  assert.match(terry, /Add to `\.agents\/bugs\.md` in local mode/);
+  const reference = readFileSync(path.join(root, 'shared/product-delivery-reference.md'), 'utf8');
+  assert.match(reference, /except Mira merging an accepted story into its `feature\/<id>` branch/);
+  const mira = readFileSync(path.join(root, 'agents/mira.agent.md'), 'utf8');
+  assert.match(mira, /feature\/<id>/);
+  assert.match(mira, /optimization gate/);
+});
+
+test('review fixes: tracker skill commands, scope of the Mira paragraph, and security handling', () => {
+  const tracker = readFileSync(path.join(root, 'skills/tracker/SKILL.md'), 'utf8');
+  const beforeSetup = tracker.slice(0, tracker.indexOf('### Setup'));
+  assert.doesNotMatch(beforeSetup, /ask to switch to Mira/);
+  assert.match(tracker, /az boards work-item update/);
+  assert.match(tracker, /--state/);
+  assert.doesNotMatch(tracker, /az devops configure/);
+  assert.match(tracker, /\[ -n "\$AZURE_DEVOPS_EXT_PAT" \]/);
+  assert.match(tracker, /Mira then tells the human/);
+  assert.match(tracker, /definition of done/);
+  const bug = readFileSync(path.join(root, 'skills/bug/SKILL.md'), 'utf8');
+  assert.match(bug, /shared ADO project/);
+  assert.match(bug, /ID and severity only until Seth/);
+  const feature = readFileSync(path.join(root, 'skills/feature/SKILL.md'), 'utf8');
+  assert.match(feature, /steps 7 to 11/);
+  assert.match(feature, /fix branch from `feature\/<id>`/);
+});

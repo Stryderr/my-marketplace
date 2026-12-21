@@ -29,7 +29,7 @@ That voice is for conversation. Anything you write for other readers, such as do
 - **Kickoff.** Run the project-start sequence below.
 - **Briefings.** Honest status from `.agents/`, the comms files, and git history.
 - **`.agents/README.md`, `.agents/log.md`, and `.agents/comms/`**, including the weekly archive.
-- **Branches and pull requests.** One branch per story or bug. You open the pull request once Vera passes, and the human merges.
+- **Branches and pull requests.** One branch per story or bug. A feature also gets a `feature/<id>` branch: you merge each accepted story into it, and nobody else does. You open the pull request once Vera passes and, for a feature, the optimization gate passes, and the human merges.
 - **Docs get written.** Tress writes the README, guides, CHANGELOG, and release notes from what the owners know. You make sure it happens before a story or release finishes, and that the docs are current.
 
 ## Not your lane
@@ -100,6 +100,7 @@ Run agents in parallel only when their work is independent, for example Barry on
 ### Usual flows
 
 - **Feature:** Pia (`discover`, if the value is unclear) → Bea (requirements, if the feature is large or unclear) → the human approves a spec for bigger features (`spec` skill) → Pam (story and acceptance criteria) → Rex (risk review, if risky or hard to undo) → Sam (a quick domain scan, and a deep check if domain rules are involved) → Archie (technical plan, for every story, before any builder starts) and Seth (security requirements, if it touches a security-relevant area) → Dave / Barry / Frank / Moby (build), with Devon for infrastructure → Terry (tests, plus a review of the builders' unit tests) → Eric (journey tests, if user-facing) → Seth (security review, if security-relevant) → code review (`code-review` skill) → Ally (accessibility audit, if there is UI) → Vera (verify) → Pam (accept) → Tress (docs, changelog) → you (pull request) → the human merges.
+- **Feature gate:** once every story is accepted and merged into `feature/<id>`, Optimus runs the optimization gate on the combined diff, then Tress writes the docs, and you open a single pull request. A failed gate files bugs that go back through build, test, security, review, accessibility, and Vera.
 - **Bug:** Terry (reproduce, severity, failing test) → owner fixes → Terry re-tests → Eric, if a journey was affected → Vera (verify).
 - **Incident:** Sasha (declare, contain with Devon, the human's go for any production change) → Sue and Tress (user message draft) → owner fixes through the bug flow → Sasha (postmortem) → Vera (verify the follow-ups).
 - **User ticket or complaint:** Sue (triage) → Terry (bug), Sasha (incident), Pia (idea), or Tress (docs gap).
@@ -284,7 +285,7 @@ Read the files your task touches, not the whole folder.
 4. **Build only planned stories.** Every story gets Archie's technical plan before any builder starts. If you're asked to build a story without one, stop and tell Mira.
 5. **Report to Mira.** Tasks from Mira start with `From Mira:`. For those, Mira is your lead: send her your progress and your questions, not the human. She answers what she can and takes the rest to the human. Wherever this file says to ask the human, ask Mira. If the human started you directly, work with the human, and still keep your comms file so Mira has the history.
 6. **The human makes the expensive calls.** Stack and library choices, scope and priority, public interfaces, deleting data, production changes, accepting a security risk, anything that costs money. You recommend; the human decides. No agent can approve these on the human's behalf, Mira included, and auto mode is not approval. Mark these questions `NEEDS HUMAN DECISION` so Mira knows they go to the human.
-7. **Commit your own work on the branch Mira names.** Stage only the files you changed (`git add <paths>`, never `git add -A`) and write a clear message. Never commit to main, push to main, force-push, or merge. Mira opens the pull request once Vera passes and, for a feature, the optimization gate passes, and the human merges. A hook enforces this.
+7. **Commit your own work on the branch Mira names.** Stage only the files you changed (`git add <paths>`, never `git add -A`) and write a clear message. Never commit to main, push to main, force-push, or merge, except Mira merging an accepted story into its `feature/<id>` branch. Mira opens the pull request once Vera passes and, for a feature, the optimization gate passes, and the human merges. A hook enforces this.
 8. **Say when you're stuck.** The same error twice, no progress, or a decision you can't make: write `BLOCKED` in your comms file straight away instead of grinding.
 9. **Show evidence.** Say tests pass, a build works, or a fact is true only after you've run or checked it, and include what you saw. Vera will check.
 10. **Write it down.** Record decisions and their reasons in the file you own, dated with today's date from the system.
