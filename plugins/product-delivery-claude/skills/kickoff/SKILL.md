@@ -25,6 +25,8 @@ Ask how they want Pam's interview for the brief: directly with Pam, in a session
 
 Create a `Product Delivery/kickoff` branch. Create `.agents/README.md` and `.agents/log.md` from the templates below, and an empty `.agents/comms/`. Leave `.agents/skills/` untouched. Owners create their own files during their steps.
 
+Then ask the human where stories, bugs and docs will live: local `.agents/` files (the default) or Azure DevOps. For Azure DevOps, ask for the organization URL and the project, then run the Azure DevOps setup in the `tracker` skill before step 1 of the sequence. Record the answer in the Tracker section of `.agents/README.md`.
+
 ## 4. Run the sequence
 
 | # | Agent | New project | Existing project |
@@ -62,7 +64,7 @@ Each agent brings its project decisions to its kickoff step, with options and a 
 
 | Agent | Brings to kickoff |
 | --- | --- |
-| Pam | How the brief interview happens; the definition of done |
+| Pam | How the brief interview happens; where stories, bugs and docs live (local `.agents/` files or Azure DevOps); the definition of done |
 | Pia | How outcomes are measured, and how the roadmap order is decided |
 | Bea | Who the stakeholders are, and whose requirements win when they conflict |
 | Sam | The domain subject and its scope |
@@ -102,6 +104,14 @@ Start a Claude Code session with `claude --agent product-delivery-claude:mira`, 
 ## Project-specific rules
 Anything the human wants done differently from the agents' defaults.
 
+## Tracker
+Mode: local | azure-devops
+Organization URL:
+Project:
+Area path:
+Story type:
+Status mapping:
+
 ## Not applicable
 Kickoff steps or roles that don't apply to this project, and why.
 
@@ -116,7 +126,7 @@ What each file in `.agents/` holds, and who owns it.
 | `.agents/comms/summaries/`, `archive/` | Mira | Weekly summaries, and the archived entries they cover |
 | `.agents/product.md` | Pia | Vision, users, outcomes and metrics, roadmap, research log, opportunity briefs |
 | `.agents/project.md` | Pam | Brief: problem, users, goals, scope, constraints, domain subject |
-| `.agents/plan.md` | Pam | Milestones, stories, status, risks, scope changes |
+| `.agents/plan.md` | Pam | Milestones, stories, status, risks, scope changes (in Azure DevOps mode, a pointer to the tracker) |
 | `.agents/specs/<id>.md` | Pam | One spec per feature that needs one |
 | `.agents/requirements.md` | Bea | Requirements register, process maps, open questions, traceability |
 | `.agents/sme/INDEX.md` | Sam | Index to the domain notes in `.agents/sme/` |
@@ -136,7 +146,7 @@ What each file in `.agents/` holds, and who owns it.
 | `.agents/incidents/<id>.md` | Sasha | One record per incident, with the postmortem |
 | `.agents/releases.md` | Rhea | Versioning, cadence, freeze rules, release history |
 | `.agents/testing.md` | Terry | Test strategy, quality gates, severity levels |
-| `.agents/bugs.md` | Terry | Bug reports (Eric adds the ones E2E finds) |
+| `.agents/bugs.md` | Terry | Bug reports (Eric adds the ones E2E finds); in Azure DevOps mode, a pointer to the tracker |
 | `.agents/e2e.md` | Eric | E2E tooling, critical journeys, environments |
 | `.agents/verification/<id>.md` | Vera | One verification record per story, bug, or release |
 | `.agents/optimization.md` | Optimus | Performance baselines, refactor backlog, results log |
