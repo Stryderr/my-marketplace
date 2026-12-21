@@ -156,3 +156,11 @@ test('the shared block points at the tracker skill and stays within budget', () 
   assert.match(reference, /`tracker` skill/);
   assert.ok(reference.length < 9000, `shared block is ${reference.length} bytes`);
 });
+
+test('kickoff offers the tracker choice and the README template has a Tracker section', () => {
+  const kickoff = readFileSync(path.join(root, 'skills/kickoff/SKILL.md'), 'utf8');
+  assert.match(kickoff, /\| Pam \| .*where stories, bugs and docs live/);
+  assert.match(kickoff, /Azure DevOps/);
+  assert.match(kickoff, /\r?\n## Tracker\r?\nMode: local \| azure-devops/);
+  assert.match(kickoff, /`tracker` skill/);
+});
