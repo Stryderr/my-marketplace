@@ -1,0 +1,6 @@
+part,qty,material,length,width,thickness
+side,2,1x4 pine,300,89,19
+long rail,2,1x4 pine,900,89,19
+divider,3,1x4 pine,250,89,19
+base,1,6mm ply,900,250,6
+panel,4,6mm ply,400,300,6

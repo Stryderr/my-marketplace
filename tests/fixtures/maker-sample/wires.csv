@@ -1,0 +1,9 @@
+wire,net,from,to,color,awg,length_mm,notes
+1,5V,J1.VBUS,U1.5V,red,22,80,
+2,GND,J1.GND,U1.GND,black,22,80,
+3,3V3,U1.3V3,U2.VCC,red,26,250,
+4,GND,U1.GND,U2.GND,black,26,250,
+5,SOIL,U2.AOUT,U1.GPIO34,yellow,26,250,
+6,LED_DRV,U1.GPIO25,R1.1,green,26,30,
+7,LED_A,R1.2,D1.A,green,26,30,
+8,GND,D1.K,U1.GND,black,26,40,

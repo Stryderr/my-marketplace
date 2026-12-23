@@ -61,6 +61,7 @@ test('kickoff explains collision-safe migration and keeps skills in place', () =
 test('each marketplace catalog lists only its platform-specific package', () => {
     assert.deepEqual(claudeCatalog.plugins.map(({ name, source }) => ({ name, source })), [
         { name: 'product-delivery-claude', source: './plugins/product-delivery-claude' },
+        { name: 'maker-skills-claude', source: './plugins/maker-skills-claude' },
     ]);
     assert.deepEqual(copilotCatalog.plugins.map(({ name, source }) => ({ name, source })), [
         { name: 'product-delivery-copilot', source: './plugins/product-delivery-copilot' },

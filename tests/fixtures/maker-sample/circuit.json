@@ -1,0 +1,13 @@
+{"net_volts":{"5V":5,"GND":0,"3V3":3.3,"SOIL":3.3,"LED_DRV":3.3,"LED_A":2},
+ "parts":{
+ "J1":{"name":"USB-C breakout","left":[],"right":["VBUS","GND"],"pos":[0,0]},
+ "U1":{"name":"ESP32 module","left":["5V","GND","GPIO25"],"right":["3V3","GPIO34","EN"],"unused":["EN"],"vmax":{"GPIO34":3.3},"pos":[9,0]},
+ "U2":{"name":"Soil sensor","left":["VCC","GND","AOUT"],"right":[],"pos":[18,0]},
+ "R1":{"name":"330R","symbol":"Resistor","left":["1"],"right":["2"],"pos":[0,-6]},
+ "D1":{"name":"Green LED","symbol":"LED","left":["A"],"right":["K"],"pos":[9,-6]}},
+ "board":{"cols":18,"rows":10,
+  "pins":{"J1.VBUS":[1,2],"J1.GND":[1,4],"U1.5V":[5,2],"U1.GND":[5,3],"U1.GPIO25":[5,5],"U1.3V3":[11,2],"U1.GPIO34":[11,3],
+          "U2.VCC":[17,2],"U2.AOUT":[17,3],"U2.GND":[17,4],"R1.1":[5,7],"R1.2":[9,7],"D1.A":[12,7],"D1.K":[13,7]},
+  "links":[{"path":[[1,2],[5,2]]},{"path":[[1,4],[3,4],[3,3],[5,3]]},{"path":[[11,2],[17,2]]},{"path":[[11,3],[17,3]]},
+           {"path":[[5,5],[5,7]]},{"path":[[9,7],[12,7]]},{"path":[[13,7],[13,9],[3,9],[3,4]]},
+           {"path":[[17,4],[13,7]],"insulated":true,"color":"black"}]}}
