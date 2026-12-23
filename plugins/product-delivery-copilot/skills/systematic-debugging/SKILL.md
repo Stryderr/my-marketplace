@@ -5,7 +5,7 @@ description: The method for fixing a defect by its root cause instead of its sym
 
 # Systematic debugging
 
-Whoever is chasing the defect follows this method: Terry to reproduce, the owner to fix. In the `bug` skill, the owner records the root cause in the bug's entry in `.agents/bugs.md` before the fix is considered done.
+Whoever is chasing the defect follows this method: Terry to reproduce, the owner to fix. In the `bug` skill, the owner records the root cause in the bug's record (see the `tracker` skill; `.agents/bugs.md` in local mode) before the fix is considered done.
 
 1. **Reproduce it reliably** before touching any code. Find the smallest input or sequence that triggers it, and write it down. If you can't reproduce it, say what you tried and stop: don't guess at a fix.
 2. **Investigate.** Gather the logs, the stack trace, the failing input, and what changed recently (`git log`, `git bisect`). Read the code on the failing path.

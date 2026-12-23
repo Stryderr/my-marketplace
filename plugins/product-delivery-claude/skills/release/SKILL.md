@@ -11,7 +11,7 @@ Nobody deploys to production on anyone's say-so but the human's, and auto mode d
 
 ## Prepare
 
-1. **Pam**: list what's in the release, each story's status, and the risks. Flag anything that isn't done.
+1. **Pam**: list what's in the release, each story's status (read it through the `tracker` skill), and the risks. Flag anything that isn't done.
 2. **Rhea**: choose the version by the project's scheme, check the release calendar and freeze rules for conflicts, and open the release record in `.agents/releases.md`. If a conflict exists, tell the human.
 3. **Terry**: the test summary and open bugs by severity.
 4. **Eric**: a full E2E run on the pre-production environment named in `.agents/e2e.md`.

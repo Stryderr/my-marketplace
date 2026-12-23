@@ -138,3 +138,98 @@ test('every agent lists its owned file in the shared workspace table', () => {
     assert.match(reference, new RegExp(`\\\`\\.agents/${file}\\.md\\\` \\| ${agent[0].toUpperCase()}${agent.slice(1)} \\|`), `${file}.md is not owned by ${agent}`);
   }
 });
+
+test('tracker skill defines both modes, the ADO rules, and the safety rules', () => {
+  const text = readFileSync(path.join(root, 'skills/tracker/SKILL.md'), 'utf8');
+  for (const phrase of ['Local mode', 'Azure DevOps mode', 'AZURE_DEVOPS_EXT_PAT', 'az boards', 'Never write the token',
+    'Stop and tell Mira', 'ID and severity only', 'No Tracker section means local mode', 'Status mapping', 'Story type']) {
+    assert.ok(text.includes(phrase), `tracker skill is missing: ${phrase}`);
+  }
+  for (const event of ['Create a Feature', 'Create the story', 'Move the card', 'Add a comment', 'Create a Bug']) {
+    assert.ok(text.includes(event), `tracker skill does not cover: ${event}`);
+  }
+});
+
+test('the shared block points at the tracker skill and stays within budget', () => {
+  const reference = readFileSync(path.join(root, 'shared/product-delivery-reference.md'), 'utf8');
+  assert.match(reference, /Tracker section/);
+  assert.match(reference, /`tracker` skill/);
+  assert.ok(reference.length < 9000, `shared block is ${reference.length} bytes`);
+});
+
+test('kickoff offers the tracker choice and the README template has a Tracker section', () => {
+  const kickoff = readFileSync(path.join(root, 'skills/kickoff/SKILL.md'), 'utf8');
+  assert.match(kickoff, /\| Pam \| .*where stories, bugs and docs live/);
+  assert.match(kickoff, /Azure DevOps/);
+  assert.match(kickoff, /\r?\n## Tracker\r?\nMode: local \| azure-devops/);
+  assert.match(kickoff, /`tracker` skill/);
+});
+
+test('workflows that touch stories or bugs defer to the tracker skill', () => {
+  for (const skill of ['plan', 'bug', 'status', 'retro', 'incident', 'release']) {
+    const text = readFileSync(path.join(root, 'skills', skill, 'SKILL.md'), 'utf8');
+    assert.match(text, /`tracker` skill/, `${skill} does not mention the tracker skill`);
+  }
+  for (const agent of ['pam', 'terry', 'mira']) {
+    const text = readFileSync(path.join(root, 'agents', `${agent}.agent.md`), 'utf8');
+    assert.match(text, /`tracker` skill/, `${agent} does not mention the tracker skill`);
+  }
+});
+
+test('feature uses a feature branch, an explicit loop, and a once-per-feature optimization gate', () => {
+  const text = readFileSync(path.join(root, 'skills/feature/SKILL.md'), 'utf8');
+  for (const phrase of ['feature/<id>', 'story/<id>', 'Optimization gate', 'Optimus', 'combined diff', 'single pull request',
+    'until every acceptance criterion passes', 'escalate to the human', '`tracker` skill']) {
+    assert.ok(text.includes(phrase), `feature is missing: ${phrase}`);
+  }
+  assert.ok(text.indexOf('Optimization gate') > text.indexOf('Accept'), 'the gate comes after acceptance');
+  assert.ok(text.indexOf('Optimization gate') < text.indexOf('Finish'), 'the gate comes before the pull request');
+});
+
+test('Optimus describes the gate, and the shared PR rule waits for it', () => {
+  const optimus = readFileSync(path.join(root, 'agents/optimus.agent.md'), 'utf8');
+  assert.match(optimus, /feature gate/i);
+  assert.match(optimus, /files? (a )?bugs?/i);
+  assert.match(optimus, /never fix|doesn't fix|does not fix/i);
+  const reference = readFileSync(path.join(root, 'shared/product-delivery-reference.md'), 'utf8');
+  assert.match(reference, /optimization gate passes/);
+  assert.ok(reference.length < 9000);
+});
+
+test('review fixes: no unqualified writes to bugs.md, a named merger, a Mira lane that knows the gate', () => {
+  const allowed = new Set(['skills/kickoff/SKILL.md', 'skills/tracker/SKILL.md', 'shared/product-delivery-reference.md']);
+  const files = [...readdirSync(path.join(root, 'agents')).map((f) => `agents/${f}`), ...readdirSync(path.join(root, 'skills')).map((d) => `skills/${d}/SKILL.md`)];
+  for (const file of files) {
+    const text = readFileSync(path.join(root, file), 'utf8');
+    if (allowed.has(file) || !text.includes('bugs.md')) continue;
+    assert.match(text, /`tracker` skill/, `${file} mentions bugs.md without the tracker skill`);
+  }
+  for (const file of ['agents/eric.agent.md', 'skills/systematic-debugging/SKILL.md']) {
+    assert.match(readFileSync(path.join(root, file), 'utf8'), /`tracker` skill/, `${file} must defer to the tracker skill`);
+  }
+  const terry = readFileSync(path.join(root, 'agents/terry.agent.md'), 'utf8');
+  assert.match(terry, /Add to `\.agents\/bugs\.md` in local mode/);
+  const reference = readFileSync(path.join(root, 'shared/product-delivery-reference.md'), 'utf8');
+  assert.match(reference, /except Mira merging an accepted story into its `feature\/<id>` branch/);
+  const mira = readFileSync(path.join(root, 'agents/mira.agent.md'), 'utf8');
+  assert.match(mira, /feature\/<id>/);
+  assert.match(mira, /optimization gate/);
+});
+
+test('review fixes: tracker skill commands, scope of the Mira paragraph, and security handling', () => {
+  const tracker = readFileSync(path.join(root, 'skills/tracker/SKILL.md'), 'utf8');
+  const beforeSetup = tracker.slice(0, tracker.indexOf('### Setup'));
+  assert.doesNotMatch(beforeSetup, /ask to switch to Mira/);
+  assert.match(tracker, /az boards work-item update/);
+  assert.match(tracker, /--state/);
+  assert.doesNotMatch(tracker, /az devops configure/);
+  assert.match(tracker, /\[ -n "\$AZURE_DEVOPS_EXT_PAT" \]/);
+  assert.match(tracker, /Mira then tells the human/);
+  assert.match(tracker, /definition of done/);
+  const bug = readFileSync(path.join(root, 'skills/bug/SKILL.md'), 'utf8');
+  assert.match(bug, /shared ADO project/);
+  assert.match(bug, /ID and severity only until Seth/);
+  const feature = readFileSync(path.join(root, 'skills/feature/SKILL.md'), 'utf8');
+  assert.match(feature, /steps 7 to 11/);
+  assert.match(feature, /fix branch from `feature\/<id>`/);
+});

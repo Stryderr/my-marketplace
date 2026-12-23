@@ -11,10 +11,10 @@ This workflow belongs to Mira. Run it from a Mira agent session. In Claude Code,
 
 Find the last "Briefing" entry in `.agents/log.md`; everything since then is new. Read:
 
-- `.agents/plan.md`: board, milestone progress, risks
+- `.agents/plan.md`, or the board in Azure DevOps mode (see the `tracker` skill): board, milestone progress, risks
 - `.agents/log.md` since the last briefing
 - Comms files with entries since then, especially unanswered `QUESTION` and `BLOCKED` entries
-- `.agents/bugs.md`: open critical and high bugs
+- `.agents/bugs.md`, or the bugs in Azure DevOps mode (see the `tracker` skill): open critical and high bugs
 - `.agents/security.md`: open critical and high findings
 - `.agents/verification/`: records written since then, and any fails
 - `git log --all` since the last briefing, and any open pull requests waiting for the human to merge

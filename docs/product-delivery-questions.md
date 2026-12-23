@@ -173,6 +173,8 @@ She makes small, reversible calls consistent with your past decisions, such as t
 
 **Answer:** this is a major future topic. stories will be recoreded and moved around. This will be much more in depth, so make sure to ask this again
 
+*Applied 2026-12-21:* the kickoff now asks where stories live (local files or Azure DevOps). See `docs/superpowers/specs/2026-12-21-tracker-and-feature-gate-design.md`.
+
 ### P2 External tracker?
 - a) `.agents/` files only. *(current)*
 - b) GitHub Issues or Projects
@@ -180,6 +182,8 @@ She makes small, reversible calls consistent with your past decisions, such as t
 - d) Linear
 
 **Answer:** revisit this
+
+*Applied 2026-12-21:* Azure DevOps is a kickoff option, through the `tracker` skill. Other trackers can be added to that skill later.
 
 ### P3 Estimates
 - a) None unless you ask. *(current)*
