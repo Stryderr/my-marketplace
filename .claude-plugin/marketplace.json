@@ -13,6 +13,12 @@
       "description": "A full software delivery team for Claude Code, covering the whole product lifecycle from discovery and requirements through build, test, release, support, and reliability, led by Mira, with workflow skills and hooks.",
       "version": "0.3.0",
       "source": "./plugins/product-delivery-claude"
+    },
+    {
+      "name": "maker-skills-claude",
+      "description": "Turns a physical project idea into build plans for Claude Code: asks questions first, then makes the buy list, instructions, 3D models and STL files, cut lists, schematics, wiring and solder diagrams, and starter code.",
+      "version": "0.1.0",
+      "source": "./plugins/maker-skills-claude"
     }
   ]
 }

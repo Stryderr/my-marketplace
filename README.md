@@ -29,6 +29,7 @@ my-marketplace/
 │   │   └── marketplace.json    # Copilot marketplace catalog (generated mirror)
 │   └── workflows/validate.yml  # CI: checks sync + JSON validity
 ├── plugins/
+│   ├── maker-skills-claude/     # Claude package
 │   ├── product-delivery-claude/ # Claude package and source of truth
 │   └── product-delivery-copilot/ # Generated Copilot package
 ├── skills/                     # Standalone skills not yet packaged as plugins
@@ -49,6 +50,7 @@ Product Delivery is published as two separate plugins. The Claude package is the
 | Plugin | Description |
 | ------ | ----------- |
 | `product-delivery-claude` | Full product-lifecycle team for Claude Code, from discovery to support and reliability ([details](plugins/product-delivery-claude/README.md)) |
+| `maker-skills-claude` | Turns a physical project idea into build plans: buy list, 3D models, diagrams, and instructions ([details](plugins/maker-skills-claude/README.md)) |
 | `product-delivery-copilot` | Full software delivery team for Copilot CLI and VS Code ([details](plugins/product-delivery-copilot/README.md)) |
 
 ## Adding a plugin

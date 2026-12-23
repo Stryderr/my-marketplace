@@ -16,7 +16,8 @@ if (productEntries.length !== 1) {
 
 const copilotCatalog = {
     ...source,
-    plugins: source.plugins.map((plugin) => plugin.name === 'product-delivery-claude'
+    // A -claude package with no Copilot counterpart stays out of the Copilot catalog.
+    plugins: source.plugins.filter(({ name }) => name === 'product-delivery-claude' || !name.endsWith('-claude')).map((plugin) => plugin.name === 'product-delivery-claude'
         ? {
             ...plugin,
             name: 'product-delivery-copilot',

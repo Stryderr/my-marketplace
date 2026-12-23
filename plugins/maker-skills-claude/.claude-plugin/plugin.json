@@ -1,0 +1,15 @@
+{
+  "name": "maker-skills-claude",
+  "description": "Turns a physical project idea into build plans for Claude Code: asks questions first, then makes the buy list, instructions, 3D models and STL files, cut lists, schematics, wiring and solder diagrams, and starter code.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Ian McNeil"
+  },
+  "keywords": [
+    "maker",
+    "3d-printing",
+    "electronics",
+    "woodworking"
+  ],
+  "skills": "./skills/"
+}
