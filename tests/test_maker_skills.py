@@ -239,6 +239,18 @@ class MakerSkills(unittest.TestCase):
             pins = (d / "electronics/firmware/game/pins.h").read_text()
             self.assertIn("#define PIN_LED 25", pins); self.assertNotIn("3V3", pins)
 
+    def test_plugs(self):
+        wires, c = circuit.load(SAMPLE); self.assertEqual(circuit.plug_notes(wires, c), [], "everything is on one board")
+        c.pop("board"); self.assertIn("wires 1, 2, 3, 4, 5, 6, 7, 8.", circuit.plug_notes(wires, c)[0])
+        c["parts"]["J2"] = {"name": "Sensor plug", "plug": "JST-SH 3", "pos": [18, -6], "left": ["1a", "2a", "3a"], "right": ["1b", "2b", "3b"], "joined": [["1a", "1b"], ["2a", "2b"], ["3a", "3b"]]}
+        for i, w in enumerate(wires[2:5]):
+            k = "to" if w["to"].startswith("U1") else "from"; other = {"from": "to", "to": "from"}[k]
+            wires.append({**w, "wire": f"1{i}", k: f"J2.{i + 1}b"}); w[other] = f"J2.{i + 1}a"
+        self.assertEqual(circuit.check_wires(wires, c)[0], [])
+        self.assertIn("wires 1, 2, 6, 7, 8.", circuit.plug_notes(wires, c)[0])
+        c["parts"]["U2"]["plug"] = "JST-SH 3"; self.assertIn("SAME PLUG: U2 and J2", circuit.plug_notes(wires, c)[1])
+        with tempfile.TemporaryDirectory() as t: circuit.draw_wiring(wires, c, Path(t) / "w"); circuit.write_tests(wires, c, circuit.check_wires(wires, c)[1], Path(t) / "t.md")
+
     def test_guide_understands_holds(self):
         text = "1. Read it. **HOLD:** must read 0.1 to 4.2 V. Unplug it.\n2. Beep it. **HOLD:** must be silent.\n3. Look. **HOLD:** must be under 4.3 V. Wait longer.\n"
         page = guide.page(text, SAMPLE, ".")
@@ -261,6 +273,32 @@ class Model(unittest.TestCase):
         self.assertEqual(self.mech.clash({"tray": self.tray, "board": self.board}), [])
         self.assertTrue(self.mech.clash({"tray": self.tray, "board": self.board, "wire": wire}))
         self.assertTrue(self.mech.margins({"board": self.board, "tray": self.tray}, [("board", "tray", 1.5, None)]))
+
+    def test_wires_get_channels_and_lengths(self):
+        import harness
+        routes = {"1": [(-15, 5, 2.4), (0, 5, 2.4), (0, -8, 2.4)], "2": [(-15, 2, 2.4), (-3, 2, 2.4), (-3, -8, 2.4)]}
+        self.assertEqual(harness.crossings(routes) + harness.squeezed(routes, 1.3), [])
+        base = self.tray + harness.channels(routes, 1.3, 1.6, keep=[self.bd.Pos(12, 0, 3) * self.bd.Box(8, 20, 3)])
+        self.assertGreater(base.volume, self.tray.volume + 20)
+        wires = {n: self.mech.tube(self.mech.corners(r, 3), 1.3) for n, r in routes.items()}
+        self.assertEqual(self.mech.clash({"base": base, **wires}), [])
+        swapped = {**routes, "2": [(-15, 2, 2.4), (3, 2, 2.4), (3, -8, 2.4)]}
+        self.assertEqual(harness.crossings(swapped), ["wires 1 and 2 cross at x 0.0, y 2.0"])
+        self.assertEqual(harness.crossings(swapped, allow=[("2", "1")]), [])
+        self.assertTrue(harness.squeezed({**routes, "2": [(-15, 3, 2.4), (-2, 3, 2.4), (-2, -8, 2.4)]}, 1.3))
+        with tempfile.TemporaryDirectory() as t:
+            f = Path(t) / "wires.csv"; f.write_text("wire,net,from,to,color,awg,length_mm,notes\n1,A,U1.1,S1.1,red,28,,\"a, b\"\n2,B,U1.2,S1.2,black,28,99,\n3,B,S1.2,S1.3,bare,28,8,\n")
+            self.assertEqual(harness.lengths(t, routes), {"1": 37, "2": 31}); self.assertEqual(harness.lengths(t, routes, slack={"2": 15}), {"1": 37, "2": 42}); harness.lengths(t, routes)  # 28 and 22 mm of path, less 1.3 for the round corner, plus 10
+            self.assertIn('1,A,U1.1,S1.1,red,28,37,"a, b"', f.read_text()); self.assertIn("bare,28,8", f.read_text())
+            with self.assertRaises(AssertionError): harness.lengths(t, {"1": routes["1"]})
+
+    def test_pad_positions(self):
+        import harness
+        part = {"size": [18, 24, 4], "pads": {"4": [1, 14, "front"]}, "uses": {"SEL": "4"}}
+        near = lambda got, want: self.assertTrue(all(abs(a - b) < 1e-6 for a, b in zip(got, want)), got)
+        near(harness.pad(part, "SEL", (50, 40, 3)), (42, 38, 3))
+        near(harness.pad(part, "4", (50, 40, 3), turn=90), (52, 32, 3))
+        near(harness.pad(part, "4", (50, 40, 3), flipped=True), (58, 38, 3))
 
     def test_part_that_fits_but_cannot_go_in(self):
         lip = self.tray + self.bd.Pos(-17, 0, 8.5) * self.bd.Box(4, 20, 1); board = self.bd.Pos(-7.5, 0, 3) * self.bd.Box(20, 18, 1.2)

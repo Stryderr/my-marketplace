@@ -33,6 +33,7 @@ Then ask only what would change the design, at most five questions per round and
 - What it must do, who uses it, where, and how it sits, mounts or is carried
 - Hard sizes: what it must hold or fit into. Ask for a measurement when a published size won't do
 - How many, budget for each, and deadline
+- How it should go together, if it is electronic: parts that plug into each other (your pick), or soldered throughout, which is thinner and cheaper but means the iron for every repair
 - Tools on hand; printer model, bed size and filament
 - Power source, run time and controls, if it is electronic
 - Exposure to weather, heat, water, load, children or food
@@ -59,7 +60,7 @@ Pick only the outputs that the build needs:
 | A circuit | Schematic, wiring diagram, pad maps, meter tests, power budget |
 | Hand-soldered board | Solder diagram, both sides |
 | A programmable part | Part test and program, one file each, and flashing steps |
-| Wires inside a case | Wire map from above, with lengths |
+| Wires inside a case | A printed channel for each wire, a wire map from above, and a list of lengths to cut |
 | Moving or fitted parts | Clearance and slide-in check, and a small test piece to print or cut first |
 | More than a few steps at a bench | `guide.html` for the phone, and `viewer.html` |
 
@@ -103,7 +104,7 @@ Order matters. Start from the parts they own and design around those. If one can
 
 **Use plain words in the buy list.** Say what a part looks like and does before its trade name, such as "two short wires ending in the small white socket that the battery plug pushes into, sold as JST-PH 2.0 mm". Mark a part as optional when the person can do without it, and cover both ways in the instructions.
 
-**Buy so that one mistake doesn't stop the build.** Prefer multi-packs for cheap parts that can be killed, such as controllers. List the small things that a careful build needs: a 1 kohm resistor for the battery test, tape for flags, heat shrink, a data USB cable. Say what size of perfboard, which wire gauge, and stranded or solid. For anything with a plug, one row says what it must mate with, and that its polarity is unknown until it is measured.
+**Buy so that one mistake doesn't stop the build.** Prefer multi-packs for cheap parts that can be killed, such as controllers. List the small things that a careful build needs: a 1 kohm resistor for the battery test, tape for flags, heat shrink, a data USB cable. Say what size of perfboard, which wire gauge, and stranded or solid. Buy plugs with their wires already on, and one spare set. For anything with a plug, one row says what it must mate with, and that its polarity is unknown until it is measured.
 
 **Parts must be real.** Every example in the buy list is a product that you looked up and that meets its limits. Look up each critical part and use its datasheet or product page for size, pinout and ratings. Similar modules from different sellers often differ, so name the exact one. Fill in `price_checked` with the date only when you saw the price on the linked page today. Otherwise leave it empty and the list marks it as an estimate. Never invent a link or a price. If you have no basis for a price, leave `price` empty and the list says that it was not seen.
 

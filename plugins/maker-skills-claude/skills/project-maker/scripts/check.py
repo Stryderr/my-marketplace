@@ -79,4 +79,7 @@ if have: lines += ["", "Already on hand: " + ", ".join(have) + "."]
 if errs: sys.exit("FIX THESE FIRST:\n- " + "\n- ".join(errs))
 if unsure: (d / "measure.md").write_text("\n".join(sheet) + "\n"); print(f"NOT READY for the final print or cut: sizes of {', '.join(unsure)} were not measured on the real part. measure.md is the sheet to send.")
 else: (d / "measure.md").unlink(missing_ok=True)
+cased = [w for w in rows("wires.csv") if w["color"] != "bare"] if list(d.glob("mechanical/**/*.stl")) else []
+cut = d / "mechanical/wire-lengths.md"; cut = re.findall(r"^\| (\S+) \|.*\| (\d+) \|$", cut.read_text(), re.M) if cut.exists() else []
+if cased and {(w["wire"], w["length_mm"]) for w in cased} != set(cut): print("NOT READY for the final print: the wires have no routes and lengths from the model, or wires.csv changed since. Run harness.lengths() in model.py. Leave this only if no wire runs inside the print.")
 (d / "buy-list.md").write_text("\n".join(lines) + "\n"); print(f"OK: {len(parts)} parts, all used. " + (f"Total {total:.2f}" if total else "Total not known") + f", {guesses} estimated prices, {unseen} not seen." + (f" DRAFT, still to choose: {', '.join(draft)}" if draft else ""))

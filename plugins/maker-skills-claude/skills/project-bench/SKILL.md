@@ -55,11 +55,11 @@ Each stage ends with a test. Don't start one before the last has passed. If some
 | 1. Bare controller: first flash | A test sketch runs, before anything is soldered to it |
 | 2. Fit test print, with the real parts | They say that each part drops in, and a photo shows it |
 | 3. Hand-soldered board alone | Its beep and silent tests pass, in `meter-tests.md` |
-| 4. Wires between the parts | Every wire beeps from pad to pad, and power to ground is silent |
+| 4. Wires and plugs between the parts. Finish and test one module with its plug before the next | Every wire beeps from pad to pad, and power to ground is silent |
 | 5. USB power only | Rails read right, and the part test finds the screen and each button |
 | 6. The real program, on USB | Each function works, with a button held down too |
 | 7. Battery | The `HOLD` in `meter-tests.md` is passed. Then 3V3 is right on battery alone, on the desk |
-| 8. Into the case | Wires follow the wire map, nothing is pinched, and it all still works before the screws go in |
+| 8. Into the case | Each wire is cut to `wire-lengths.md` and lies in its channel, nothing is pinched, and it all still works before the screws go in |
 | 9. A day of use | It sleeps, wakes and charges |
 
 Building in wood or sheet? The stages are in `project-mechanical/references/wood-and-sheet.md`, with the same rule.
