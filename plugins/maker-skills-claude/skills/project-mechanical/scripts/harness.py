@@ -1,4 +1,4 @@
-"""Wires in a printed case: a channel for each one, no crossings, and the length to cut.
+"""Wires in a printed case: one channel for each group that runs together, no crossings, and the length to cut.
 routes = {"3": [(x, y, z), ...]}: wire numbers from wires.csv, each from pad to pad along the middle of the wire, in case coordinates."""
 import csv, io, math
 from itertools import combinations
@@ -40,24 +40,29 @@ def crossings(routes, allow=()):
                 seen.append((x, y)); out.append(f"wires {m} and {n} cross at x {x:.1f}, y {y:.1f}")
     return out
 
-def squeezed(routes, wire, gap=.3, rib=.84):
-    """Parallel wires that are too close for a rib and too far apart to share a channel, or that lie on each other."""
-    lane, out = wire + gap, []
+def squeezed(routes, wire, gap=1.3, rib=.84):
+    """Parallel wires that lie on each other, or that are too far apart to share a channel and too close for a rib."""
+    lane, near, bad = wire + gap, {}, {}
     for m, n in combinations(routes, 2):
-        worst = None
+        k = frozenset((m, n))
         for a, b in _legs(routes[m]):
             for c, d in _legs(routes[n]):
                 l = math.dist(a[:2], b[:2]); ux, uy = (b[0] - a[0]) / l, (b[1] - a[1]) / l; s = math.dist(c[:2], d[:2])
                 if abs(ux * (d[1] - c[1]) - uy * (d[0] - c[0])) > .02 * s: continue
                 along = sorted((p[0] - a[0]) * ux + (p[1] - a[1]) * uy for p in (c, d)); far = abs((c[0] - a[0]) * uy - (c[1] - a[1]) * ux)
                 if min(along[1], l) - max(along[0], 0) < 2: continue
-                if far < wire - .01 or lane + .01 < far < lane + rib - .01: worst = far if worst is None else min(worst, far)
-        if worst is not None: out.append(f"wires {m} and {n} run {worst:.2f} mm apart: use {lane + rib:.2f} or more for a rib between them, or {wire:.2f} to {lane:.2f} to share a channel")
+                near[k] = min(far, near.get(k, far))
+                if far < wire - .01 or lane + .01 < far < lane + rib - .01: bad[k] = min(far, bad.get(k, far))
+    out = []
+    for k, far in bad.items():
+        m, n = sorted(k, key=list(routes).index)
+        if far > lane and any(near.get(frozenset((m, o)), 99) <= lane and near.get(frozenset((n, o)), 99) <= lane for o in routes if o not in k): continue  # another wire of the group lies between them
+        out.append(f"wires {m} and {n} run {far:.2f} mm apart: use {wire:.2f} to {lane:.2f} to share a channel, or {lane + rib:.2f} or more for a channel each")
     return out
 
-def channels(routes, wire, floor, keep=(), gap=.3, rib=.84, height=None, bend=3):
+def channels(routes, wire, floor, keep=(), gap=1.3, rib=.84, height=None, bend=3):
     """The ribs to add to the base, standing on the inside floor at z = floor. keep = shapes that need the space: the bought parts, posts, screw bosses.
-    Wires that run closer together than a rib share one channel."""
+    Wires up to wire + gap apart share one channel, with no ribs between them, so draw a group side by side. 28 AWG on pads 2.54 mm apart is a group."""
     def lanes(width):
         flat = None
         for r in routes.values():

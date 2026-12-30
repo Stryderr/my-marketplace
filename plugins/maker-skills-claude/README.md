@@ -18,7 +18,7 @@ Then describe an idea, such as "I want to build a plant watering sensor", or sta
 | `project-maker` | The questions, the design, what could go wrong, the buy list, the instructions, and a check that all the files agree |
 | `project-electronics` | Checked schematics, wiring and solder diagrams, pictures of where each wire goes on the real boards, and meter tests |
 | `project-firmware` | Code in one file to paste, a test that says which wire is on the wrong pin, and help with ports and flashing |
-| `project-mechanical` | 3D models, STL and STEP files, a 3D view for your phone, a printed channel and a cut length for each wire, cutting plans, and shelf and tipping checks |
+| `project-mechanical` | 3D models, STL and STEP files, a 3D view for your phone, a printed channel for each group of wires, a cut length for each wire, cutting plans, and shelf and tipping checks |
 | `project-bench` | From the day the parts arrive: measuring, soldering, first power, photos of your work, and finding faults |
 
 Each also works alone.

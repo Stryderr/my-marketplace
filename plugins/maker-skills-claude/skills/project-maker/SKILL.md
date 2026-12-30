@@ -60,7 +60,7 @@ Pick only the outputs that the build needs:
 | A circuit | Schematic, wiring diagram, pad maps, meter tests, power budget |
 | Hand-soldered board | Solder diagram, both sides |
 | A programmable part | Part test and program, one file each, and flashing steps |
-| Wires inside a case | A printed channel for each wire, a wire map from above, and a list of lengths to cut |
+| Wires inside a case | A printed channel for each group of wires, a wire map from above, and a list of lengths to cut |
 | Moving or fitted parts | Clearance and slide-in check, and a small test piece to print or cut first |
 | More than a few steps at a bench | `guide.html` for the phone, and `viewer.html` |
 

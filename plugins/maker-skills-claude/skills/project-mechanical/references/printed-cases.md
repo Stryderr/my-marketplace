@@ -47,7 +47,7 @@ Ask one yes or no question for each slice, such as "does the screen drop in unti
 | 24 | 1.4 | |
 | 22 | 1.6 | |
 
-- Channel: the wire plus 0.3 mm wide*, ribs of two printed lines (0.84 mm)*, and 0.6 mm taller than the wire*. Pads 2.54 mm apart leave room for a rib between wires up to 1.4 mm.
+- One channel for each group of wires, not for each wire. Leave 0.65 mm beside the outer wires*. Ribs of two printed lines (0.84 mm)*, 0.6 mm taller than the wire*.
 - Free height under or beside a board: at least the wire plus 0.3 mm. Where two wires cross, twice the wire.
 - Bend radius about 6 times the wire. In a case thinner than 15 mm, wires must leave the board flat, not upward.
 - A soldered joint with heat shrink is a stiff rod: the sleeve's length plus 3 mm at each end*.

@@ -276,19 +276,22 @@ class Model(unittest.TestCase):
 
     def test_wires_get_channels_and_lengths(self):
         import harness
-        routes = {"1": [(-15, 5, 2.4), (0, 5, 2.4), (0, -8, 2.4)], "2": [(-15, 2, 2.4), (-3, 2, 2.4), (-3, -8, 2.4)]}
+        routes = {"1": [(-15, 5, 2.4), (0, 5, 2.4), (0, -8, 2.4)], "2": [(-15, 3.5, 2.4), (-1.5, 3.5, 2.4), (-1.5, -8, 2.4)]}
         self.assertEqual(harness.crossings(routes) + harness.squeezed(routes, 1.3), [])
         base = self.tray + harness.channels(routes, 1.3, 1.6, keep=[self.bd.Pos(12, 0, 3) * self.bd.Box(8, 20, 3)])
         self.assertGreater(base.volume, self.tray.volume + 20)
+        between = lambda b: self.mech.overlap(b, self.bd.Pos(-8, 4.25, 2.5) * self.bd.Box(1, 5, .5))
+        self.assertLess(between(base), 1.2, "one channel: a rib on each side of the group, none inside")
         wires = {n: self.mech.tube(self.mech.corners(r, 3), 1.3) for n, r in routes.items()}
         self.assertEqual(self.mech.clash({"base": base, **wires}), [])
         swapped = {**routes, "2": [(-15, 2, 2.4), (3, 2, 2.4), (3, -8, 2.4)]}
         self.assertEqual(harness.crossings(swapped), ["wires 1 and 2 cross at x 0.0, y 2.0"])
         self.assertEqual(harness.crossings(swapped, allow=[("2", "1")]), [])
-        self.assertTrue(harness.squeezed({**routes, "2": [(-15, 3, 2.4), (-2, 3, 2.4), (-2, -8, 2.4)]}, 1.3))
+        self.assertTrue(harness.squeezed({**routes, "2": [(-15, 2, 2.4), (-3, 2, 2.4), (-3, -8, 2.4)]}, 1.3), "too far to share, too close for a rib")
+        self.assertEqual(harness.squeezed({str(n): [(0, 1.5 * n, 2), (20, 1.5 * n, 2)] for n in range(4)}, 1.3), [], "a flat group of four")
         with tempfile.TemporaryDirectory() as t:
             f = Path(t) / "wires.csv"; f.write_text("wire,net,from,to,color,awg,length_mm,notes\n1,A,U1.1,S1.1,red,28,,\"a, b\"\n2,B,U1.2,S1.2,black,28,99,\n3,B,S1.2,S1.3,bare,28,8,\n")
-            self.assertEqual(harness.lengths(t, routes), {"1": 37, "2": 31}); self.assertEqual(harness.lengths(t, routes, slack={"2": 15}), {"1": 37, "2": 42}); harness.lengths(t, routes)  # 28 and 22 mm of path, less 1.3 for the round corner, plus 10
+            self.assertEqual(harness.lengths(t, routes), {"1": 37, "2": 34}); self.assertEqual(harness.lengths(t, routes, slack={"2": 15}), {"1": 37, "2": 45}); harness.lengths(t, routes)  # 28 and 25 mm of path, less 1.3 for the round corner, plus 10
             self.assertIn('1,A,U1.1,S1.1,red,28,37,"a, b"', f.read_text()); self.assertIn("bare,28,8", f.read_text())
             with self.assertRaises(AssertionError): harness.lengths(t, {"1": routes["1"]})
 
