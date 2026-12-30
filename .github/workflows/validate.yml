@@ -54,7 +54,7 @@ jobs:
 
       - name: Maker skill scripts
         run: |
-          pip install schemdraw matplotlib rectpack
+          pip install schemdraw matplotlib rectpack markdown build123d trimesh
           python tests/test_maker_skills.py
 
       - name: Claude hooks parse as Bash

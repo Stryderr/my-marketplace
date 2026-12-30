@@ -1,4 +1,4 @@
-"""Usage: python check.py PROJECT_DIR   Cross-checks the plan files, then totals the buy list into buy-list.md."""
+"""Usage: python check.py PROJECT_DIR   Cross-checks the plan files, then writes buy-list.md and measure.md."""
 import csv, json, re, sys
 from pathlib import Path
 
@@ -20,9 +20,36 @@ errs += [f"stock '{m}' is not an id in parts.csv" for m in stock - known]
 steps = (d / "instructions.md").read_text() if (d / "instructions.md").exists() else ""
 if not steps: errs.append("instructions.md is missing")
 used = set(re.findall(r"\[([^\]\[]+)\](?!\()", steps))
-errs += [f"instructions use [{u}], which is not in parts.csv" for u in sorted(used - known)]
+cuts, plan = rows("cuts.csv"), d / "mechanical/cutting-plan.md"; plan = plan.read_text() if plan.exists() else ""
+made = {c["part"] for c in cuts} | {f.stem for f in d.glob("mechanical/**/*.stl")}  # things the person makes may be named in the steps too
+errs += [f"instructions use [{u}], which is not in parts.csv, cuts.csv or a print" for u in sorted(used - known - made)]
+for c in cuts if plan else []:
+    l, w = float(c["length"]) + float(c.get("extra") or 0), float(c["width"])
+    if len(re.findall(re.escape(c["part"]) + r"(?: #\d+)?(?: \[[^\]]*\])? \((?:" + re.escape(f"{l:g} x {w:g}") + "|" + re.escape(f"{w:g} x {l:g}") + r")[ )]", plan)) != int(c["qty"]): errs.append(f"cutting-plan.md doesn't match cuts.csv for {c['part']}: run cutlist.py again")
+for m, n in re.findall(r"^## (.+): buy (\d+) of", plan, re.M):
+    q = sum(float(p["qty"]) for p in parts if p["id"] == m)
+    if q < int(n): errs.append(f"the cutting plan needs {n} of {m}, parts.csv has {q:g}")
+if any(float(c["length"]) >= 686 for c in cuts) and not re.search(r"anchor|anti-tip|\bstud|to the wall", steps, re.I):
+    errs.append("something here is 686 mm (27 in) or longer. If it stands on the floor, add a wall anchor to parts.csv and a **HOLD:** for it. If not, write why no anchor is needed in the instructions")
 errs += [f"{i} is never used in the instructions" for i in ids if i not in used]
 errs += [f"instructions link to missing file {f}" for f in re.findall(r"\]\(([^)#]+)\)", steps) if "://" not in f and not (d / f).exists()]
+packs = [r for r, x in circuit.items() if x.get("polarity") or x.get("lead")]
+if packs:
+    lines_ = steps.splitlines(); ok = next((i for i, l in enumerate(lines_) if "HOLD:** must read" in l and "meter-tests.md" in l), None)
+    if ok is None: errs.append(f"{', '.join(packs)} has a plus and a minus that can be swapped. The step that finds plus needs a link to electronics/meter-tests.md and **HOLD:** must read ... V., both on the same line")
+    early = [l.strip()[:60] for l in lines_[:ok] if any(f"[{r}]" in l for r in packs) and re.search(r"\b(plug|connect|solder)", l, re.I)]
+    if early: errs.append(f"the battery is connected before the step that finds plus: {early[0]}")
+# Sizes that nobody has taken from the real part yet. All of them go on one sheet, so that the person measures once.
+unsure = {}
+for f in sorted((d / "hardware").glob("*.json")):
+    x = json.loads(f.read_text())
+    if x.get("size_from") != "measured" and not x.get("generic"): unsure[x["name"]] = x
+sheet = ["# Measure these once, before the final print", "", "Calipers, in mm, or in inches if you say so. Measure at the widest and tallest spot" + (", with solder, sockets and plugs included" if circuit else "") + ". Copy the readings into the last column, or send photos of the calipers.", "", "| Part | What | Planned | Yours |", "|---|---|---|---|"]
+for n, x in unsure.items():
+    if x.get("kind") == "sheet": sheet += [f"| {n} | thickness, {w} | {x['size'][-1]:g} ({x.get('size_from', 'assumed')}) | |" for w in ("one corner", "opposite corner", "middle of an edge")]; continue
+    for what, v in zip(("width", "length", "height at the tallest spot"), x.get("size", [])): sheet.append(f"| {n} | {what} | {v:g} ({x.get('size_from', 'assumed')}) | |")
+    sheet += [f"| {n} | {what} | | |" for what in x.get("measure", [])]
+sheet += ["", "Photos, all in one message: each part flat, from straight above, front and back, in bright light, with the printed labels sharp enough to read." + (" One close-up of every plug next to the socket it goes into." if circuit else "")]
 total, guesses, unseen, lines = 0, 0, 0, ["# Buy list", ""] + ([f"**Draft.** Still to choose: {', '.join(draft)}. Any part that passes the last column will do. The design is finished once these are ordered.", ""] if draft else []) + [ "| Part | What to buy | Need | Packs | Price each | Cost | Example | Another one is fine if |", "|---|---|---|---|---|---|---|---|"]
 buy = {}  # the same item on several rows, such as three buttons, comes out of one pack
 for p in parts:
@@ -43,4 +70,6 @@ ordered = [f"{p['item']} ({p['id']})" for p in parts if p["have"].lower() == "or
 if ordered: lines += ["", "Ordered: " + ", ".join(ordered) + "."]
 if have: lines += ["", "Already on hand: " + ", ".join(have) + "."]
 if errs: sys.exit("FIX THESE FIRST:\n- " + "\n- ".join(errs))
-(d / "buy-list.md").write_text("\n".join(lines) + "\n"); print(f"OK: {len(parts)} parts, all used. Total {total:.2f}, {guesses} estimated prices, {unseen} not seen." + (f" DRAFT, still to choose: {', '.join(draft)}" if draft else ""))
+if unsure: (d / "measure.md").write_text("\n".join(sheet) + "\n"); print(f"NOT READY for the final print or cut: sizes of {', '.join(unsure)} were not measured on the real part. measure.md is the sheet to send.")
+else: (d / "measure.md").unlink(missing_ok=True)
+(d / "buy-list.md").write_text("\n".join(lines) + "\n"); print(f"OK: {len(parts)} parts, all used. " + (f"Total {total:.2f}" if total else "Total not known") + f", {guesses} estimated prices, {unseen} not seen." + (f" DRAFT, still to choose: {', '.join(draft)}" if draft else ""))

@@ -16,8 +16,8 @@
     },
     {
       "name": "maker-skills-claude",
-      "description": "Turns a physical project idea into build plans for Claude Code: asks questions first, then makes the buy list, instructions, 3D models and STL files, cut lists, schematics, wiring and solder diagrams, and starter code.",
-      "version": "0.1.0",
+      "description": "Turns a physical project idea into a finished build for Claude Code: asks questions first, makes the buy list, 3D models, cut lists, circuit and solder diagrams, code and meter tests, then coaches the build and finds faults from photos and readings.",
+      "version": "0.2.0",
       "source": "./plugins/maker-skills-claude"
     }
   ]
