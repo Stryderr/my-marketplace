@@ -61,9 +61,23 @@ def tube(points, d):
     for p in pts[1:-1]: solid += bd.Pos(p) * bd.Sphere(d / 2)
     return solid
 
-def wire_length(points, strip=3, slack=10):
-    """What to cut for a wire along these points, in mm: the path, both stripped ends, and some slack. Put it in length_mm in wires.csv."""
-    return round(sum(np.linalg.norm(np.subtract(b, a)) for a, b in zip(points, points[1:])) + 2 * strip + slack)
+def corners(points, bend):
+    """The same path with rounded corners, as short straight steps. A corner between short legs gets the radius that fits."""
+    pts = [np.array(p, float) for p in points]; out = [pts[0]]
+    for a, p, b in zip(pts, pts[1:], pts[2:]):
+        u, v = a - p, b - p; lu, lv = np.linalg.norm(u), np.linalg.norm(v)
+        if min(lu, lv) < 1e-6: continue
+        u, v = u / lu, v / lv; turn = np.pi - np.arccos(np.clip(u @ v, -1, 1))
+        if turn < .02 or turn > 3.1: out.append(p); continue
+        t = min(bend * np.tan(turn / 2), lu / 2, lv / 2); r = t / np.tan(turn / 2)
+        mid = p + (u + v) / np.linalg.norm(u + v) * r / np.cos(turn / 2); s, e = p + u * t - mid, p + v * t - mid; n = max(2, int(np.ceil(turn / .27)))
+        out += [mid + (np.sin((1 - k / n) * turn) * s + np.sin(k / n * turn) * e) / np.sin(turn) for k in range(n + 1)]
+    return [tuple(float(c) for c in q) for q in out + [pts[-1]]]
+
+def wire_length(points, strip=3, slack=4, bend=3):
+    """What to cut for a wire along these points, in mm: the path with rounded corners, both stripped ends, and a little spare. harness.lengths() does this for every wire."""
+    path = corners(points, bend)
+    return round(sum(np.linalg.norm(np.subtract(b, a)) for a, b in zip(path, path[1:])) + 2 * strip + slack)
 
 def slide(name, parts, way, far):
     """Can this part really be put in? Moves it from its place out along way=(x, y, z) for far mm and reports the first thing it hits."""

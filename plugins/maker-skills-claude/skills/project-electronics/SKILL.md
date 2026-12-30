@@ -11,6 +11,19 @@ Two things kill more hobby boards than bad circuits, so they are checked by the 
 
 In a `project-maker` folder, read `project.md` and `parts.csv` first, and use the same part ids. On its own, ask what it must do, how it is powered and what parts are on hand.
 
+## Make it plug together
+
+Every module should come out without an iron. When a wire is soldered at both ends, one bad joint means two repairs, and one dead part means taking the build apart. So plan plugs from the start, and solder both ends only where nothing fits. Say so in that case.
+
+- **Best, no soldering:** modules and controllers that already have sockets, and ready-made cables. For I2C screens and sensors look for STEMMA QT or Qwiic (4 pins: GND, power, SDA, SCL). A bare screen module often has another order, such as GND, VCC, SCL, SDA, so go by the labels.
+- **Next, a short lead with a plug on each module:** solder it once, on the bench, and test that module alone. The two halves meet in the middle. If a wire breaks, only that half is replaced.
+- **Roomy cases:** a controller in socket strips, and jumper leads on pins.
+- Buy leads with the plugs already on. Tiny plugs need a special crimp tool, and thick silicone wire doesn't fit them.
+- **No two plugs alike:** give each one another number of pins or another family, so that it can't go into the wrong socket. Ready-made leads are sold both ways round, so beep every plugged pair from pad to pad before power, and treat a battery plug as in [batteries.md](references/batteries.md).
+- Group the wires by module: one plug for the screen, one for the button board, one for the battery.
+
+Sizes are in `project-mechanical/references/printed-cases.md`. A plug that has no room in the case is no plug, so choose it together with the case.
+
 ## Choose the parts
 
 Prefer common modules with good documentation unless the person wants to build from bare parts. For each one, open the datasheet or the seller's pinout and note the supply range, logic level, current and pin order. Boards that look alike can have different pinouts, so tell the person to compare the printed labels with the diagram before soldering.
@@ -42,6 +55,8 @@ wire,net,from,to,color,awg,length_mm,notes
 2,GND,J1.GND,U1.GND,black,22,80,
 ```
 
+Leave `length_mm` empty when the wires go in a case: `harness.py` in `project-mechanical` fills it in from their routes. Don't settle the pin numbers before the parts have a place in the case, because pins in the wrong order make the wires cross.
+
 Colors: red, black, yellow, green, blue, white, orange, purple, brown, gray. Use red for power, black for ground, and one color for each signal. Use `bare` for links made on the board: the solder diagram shows those, and the wiring diagram leaves them out.
 
 `circuit.json` describes the parts, and the board if there is one. This is a shortened example:
@@ -66,6 +81,7 @@ Colors: red, black, yellow, green, blue, white, orange, purple, brown, gray. Use
 - `charge_ma` is the current at which a board charges a battery, and `max_charge_ma` is the most that the battery allows. Fill in both when there is a rechargeable battery, and the script refuses a pair that charges too fast.
 - `uses` in a part file maps jobs to that part's pins, such as `"uses": {"SDA": "D4", "3V3": "3V3"}`. Name the job in `wires.csv` (`U1.SDA`), so the wiring stays the same when the part changes. Pins without a job count as unused. A pin with a job that you leave empty has to be in `unused`.
 - `pads` says where each pin really is on the part, in mm from the top left corner of the front: `"pads": {"D4": [1.3, 6.8, "front"], "B+": [13.6, 3, "back"]}`. `marks` adds things to line up by: `["USB", 4.6, -1.5, 9, 7, "front"]` is text, x, y, width, height and side. Take them from a photo of the real board. The script draws `pads-U1.png`, front and back, with each wire on its pad. **Fill this in for every part that wires are soldered to**, because battery pads are often on the back and a box diagram can't show that.
+- `plug` names the kind of plug, with its number of pins: `"plug": "JST-SH 4"`. Put it on a module that has a socket, or on a controller in socket strips (`"plug": "socket strips"`). A pair of plugs in the middle of the wires is a part of its own: `"J2": {"name": "Screen plug", "plug": "JST-SH 4", "left": ["1a", "2a"], "right": ["1b", "2b"], "joined": [["1a", "1b"], ["2a", "2b"]]}`. Each half gets its own wire numbers. The script lists wires that are soldered at both ends, and plugs that could be swapped.
 - `lead: true` goes on a loose lead or adapter between a battery and a board, if you list it as a part. The tests then follow the wire through it.
 - `chip` is ESP32, ESP32-S2, ESP32-S3, ESP32-C3, ESP32-C6 or RP2040 (Pico). The script then refuses pins that have a second job. Add `gpio` if the printed labels aren't GPIO numbers (`{"D4": 6, "NC": null}`), `"wakes": ["SELECT"]` for buttons that wake it from sleep, and `okay` for a pin that you checked by hand.
 - `polarity` goes on every battery: `{"plus": "+", "minus": "-", "volts": [3.0, 4.2]}`. The script writes a test that finds plus with a meter before anything is soldered, and refuses a battery without it. Add `"holder": true` for loose cells in a holder. Cells in series are one battery with the total volts. If a part is taken for a battery by its name, give it `"battery": false`.

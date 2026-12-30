@@ -1,7 +1,7 @@
 {
   "name": "maker-skills-claude",
   "description": "Turns a physical project idea into a finished build for Claude Code: asks questions first, makes the buy list, 3D models, cut lists, circuit and solder diagrams, code and meter tests, then coaches the build and finds faults from photos and readings.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "author": {
     "name": "Ian McNeil"
   },

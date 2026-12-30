@@ -204,6 +204,16 @@ def check_board(b, net_of, parts):
         if len({g.find(h) for h, t in at.items() if net_of.get(t) == n}) > 1: errs.append(f"board OPEN: net {n} is not fully joined")
     return errs
 
+def plug_notes(wires, c):
+    """Wires that need an iron at both ends to replace, and plugs that fit into each other's sockets."""
+    part = lambda t: t.split(".", 1)[0]; on = (c.get("board") or {}).get("pins", {})
+    hard = [w["wire"] for w in wires if w["color"] != "bare" and not (w["from"] in on and w["to"] in on) and not any(c["parts"][part(w[k])].get(f) for k in ("from", "to") for f in ("plug", "lead"))]
+    kinds = {}
+    for r, x in c["parts"].items():
+        if x.get("plug"): kinds.setdefault(x["plug"], []).append(r)
+    return ([f"SOLDERED AT BOTH ENDS: wires {', '.join(hard)}. Put a plug in between, or say in notes.md why there is no room"] if hard else []) + \
+           [f"SAME PLUG: {' and '.join(rs)} are both {k}, so they can be swapped. Use another number of pins, or prove that a swap does no harm" for k, rs in kinds.items() if len(rs) > 1]
+
 def hole(b, h):
     """A hole by the names printed on the real board when circuit.json gives them, else column and row numbers."""
     if b.get("col_names") and b.get("row_names"): return f"{b['col_names'][h[0] - 1]}{b['row_names'][h[1] - 1]}"
@@ -424,4 +434,5 @@ if __name__ == "__main__":
     write_tests(wires, c, net_of, out / "meter-tests.md")
     write_pins(d, c); generic = [r for r, x in c["parts"].items() if x.get("generic")]
     if generic: print(f"DRAFT: {', '.join(generic)} not chosen yet, so pins are shown by job and no pins.h is written")
+    for note in plug_notes(wires, c): print(note)
     print(f"OK: {len(wires)} wires, {len(set(net_of.values()))} nets, no shorts or opens. Drawings in {out}")

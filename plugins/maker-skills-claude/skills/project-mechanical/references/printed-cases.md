@@ -47,12 +47,16 @@ Ask one yes or no question for each slice, such as "does the screen drop in unti
 | 24 | 1.4 | |
 | 22 | 1.6 | |
 
+- One channel for each group of wires, not for each wire. Leave 0.65 mm beside the outer wires*. Ribs of two printed lines (0.84 mm)*, 0.6 mm taller than the wire*.
 - Free height under or beside a board: at least the wire plus 0.3 mm. Where two wires cross, twice the wire.
 - Bend radius about 6 times the wire. In a case thinner than 15 mm, wires must leave the board flat, not upward.
 - A soldered joint with heat shrink is a stiff rod: the sleeve's length plus 3 mm at each end*.
 - Round every printed edge that a wire turns over. Hold wires within 10 mm of the joint, so a pull doesn't reach the solder*.
 
 ## Plugs
+
+- From roomy to thin: socket strips or jumper leads on pins (about 11 to 14 mm upright*), JST XH, JST PH, then 1.0 to 1.25 mm plugs with side-entry sockets or two leads that meet in the middle (about 3 to 5 mm*). Measure the real pair, pushed together.
+- JST SH (1.0 mm) takes 28 to 32 AWG with at most 0.8 mm over the insulation, and GH (1.25 mm) 26 to 30 AWG with 0.76 to 1.0 mm. Both carry 1 A. The silicone wire in the table above is too thick to crimp, so buy leads with plugs on.
 
 - JST PH stands 8.0 mm tall and XH 9.8 mm when plugged in upright. Thin cases need side-entry sockets or soldered wires.
 - Plugs sold as "1.25 mm" are of several kinds that don't mate. Match by photo and by trying them.
@@ -76,4 +80,4 @@ Overhang 45 degrees. Bridges stay flat to about 5 mm, and longer ones sag. Walls
 
 PLA softens from about 50 C, so not in a car, in the sun or against a hot part. PETG for clips, pocket carry and anything with a battery. ASA outdoors. TPU for grips and feet.
 
-Main sources: Hubs enclosure and FDM guides, Prusa's modeling guide, the Bambu Lab wiki (compensation, filament table), CNC Kitchen on inserts, JST PH and XH datasheets, Newhaven and Riverdi on mounting displays. Read 2026-12-30.
+Main sources: Hubs enclosure and FDM guides, Prusa's modeling guide, the Bambu Lab wiki (compensation, filament table), CNC Kitchen on inserts, JST PH, XH, SH and GH datasheets, Newhaven and Riverdi on mounting displays. Read 2026-12-30.
