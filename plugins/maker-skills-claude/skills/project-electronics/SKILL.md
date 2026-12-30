@@ -67,8 +67,8 @@ Colors: red, black, yellow, green, blue, white, orange, purple, brown, gray. Use
 - `uses` in a part file maps jobs to that part's pins, such as `"uses": {"SDA": "D4", "3V3": "3V3"}`. Name the job in `wires.csv` (`U1.SDA`), so the wiring stays the same when the part changes. Pins without a job count as unused. A pin with a job that you leave empty has to be in `unused`.
 - `pads` says where each pin really is on the part, in mm from the top left corner of the front: `"pads": {"D4": [1.3, 6.8, "front"], "B+": [13.6, 3, "back"]}`. `marks` adds things to line up by: `["USB", 4.6, -1.5, 9, 7, "front"]` is text, x, y, width, height and side. Take them from a photo of the real board. The script draws `pads-U1.png`, front and back, with each wire on its pad. **Fill this in for every part that wires are soldered to**, because battery pads are often on the back and a box diagram can't show that.
 - `lead: true` goes on a loose lead or adapter between a battery and a board, if you list it as a part. The tests then follow the wire through it.
-- `chip` is ESP32, ESP32-S2, ESP32-S3, ESP32-C3 or ESP32-C6. The script then refuses pins that have a second job. Add `gpio` if the printed labels aren't GPIO numbers (`{"D4": 6, "NC": null}`), `"wakes": ["SELECT"]` for buttons that wake it from sleep, and `okay` for a pin that you checked by hand.
-- `polarity` goes on every battery: `{"plus": "+", "minus": "-", "volts": [3.0, 4.2]}`. The script writes a test that finds plus with a meter before anything is soldered, and refuses a battery without it.
+- `chip` is ESP32, ESP32-S2, ESP32-S3, ESP32-C3, ESP32-C6 or RP2040 (Pico). The script then refuses pins that have a second job. Add `gpio` if the printed labels aren't GPIO numbers (`{"D4": 6, "NC": null}`), `"wakes": ["SELECT"]` for buttons that wake it from sleep, and `okay` for a pin that you checked by hand.
+- `polarity` goes on every battery: `{"plus": "+", "minus": "-", "volts": [3.0, 4.2]}`. The script writes a test that finds plus with a meter before anything is soldered, and refuses a battery without it. Add `"holder": true` for loose cells in a holder. Cells in series are one battery with the total volts. If a part is taken for a battery by its name, give it `"battery": false`.
 - `drives` is what a pin puts out: `{"5V": 5}`. Boards that name their `chip` get this for their 5V pin by themselves, because their own USB socket feeds it. The script then refuses a battery on that pin.
 - `contacts` goes on every button and switch: `"contacts": [["A1", "B1"]]` are the pins that join only while it is pressed. The script refuses a button that would always read as pressed, and writes the test for it.
 - `"generic": true` marks a part that isn't chosen yet. Use the jobs as its pin names. The diagrams then show jobs, and no `pins.h` is written.
@@ -77,7 +77,15 @@ Colors: red, black, yellow, green, blue, white, orange, purple, brown, gray. Use
 
 If the real board has letters and numbers printed on it, copy them into `board` as `col_names` and `row_names` (lists), so that the picture, the tests and the board in their hand use the same names.
 
-The power tests cover every net with a red wire or a pin with a supply name. If one is missing from `meter-tests.md`, list the supply nets yourself: `"rails": ["3V3", "VBAT"]` at the top level.
+`power`, at the top level, says what each supply net must read on each way of powering the build, from the datasheets:
+
+```json
+"ground": "GND",
+"power": {"usb":     {"5V": [4.75, 5.25], "3V3": [3.1, 3.5]},
+          "battery": {"VBAT": [3.0, 4.2], "3V3": [3.1, 3.5]}}
+```
+
+These become the power tests in `meter-tests.md`. List a net only where a good build has that voltage: the 5 V pin is usually dead on battery. Use another name for another source, such as `adapter`, and leave `usb` out if there is none. `battery` always comes last. `ground` is needed when a charger or switch keeps the battery's minus apart from the controller's ground. A net that only looks like a supply goes in `"not_supply": ["VREF"]`.
 
 `board` describes one perfboard. If there are more, describe the main one and keep the others simple enough to draw by hand.
 

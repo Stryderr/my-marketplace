@@ -118,10 +118,10 @@ Follow the order of stages in `project-bench`: bare controller first, fit test, 
 **A step that can destroy something gets a hold.** Write what it must read, then what to do if it doesn't:
 
 ```
-12. Do the test for the battery wires in [meter-tests.md](electronics/meter-tests.md). **HOLD:** must read 0.1 to 4.2 V. A minus sign means that it is reversed, so unplug it and start that test again.
+12. Do the test for the wires of [BT1] in [meter-tests.md](electronics/meter-tests.md). **HOLD:** must read 0.1 to 4.2 V. A minus sign means that it is reversed, so unplug it and start that test again.
 ```
 
-Keep the link and the hold on one line. Units are V, mm or in. It can also say `must beep.`, `must be silent.` or `must be dry to the touch.` The phone guide keeps the later steps closed until the reading is right, and puts the battery test inside this step. Put the hold where the mistake is still free to fix, say it once, and don't mention the shortcut beside it.
+Keep the battery's id, the link and the hold on one line, and use the battery's own top voltage in the hold. Each battery needs its own. Units are V, mm or in. It can also say `must beep.`, `must be silent.` or `must be dry to the touch.` The phone guide keeps the later steps closed until the reading is right, and puts the battery test inside this step. Put the hold where the mistake is still free to fix, say it once, and don't mention the shortcut beside it.
 
 End with a full test and a short table of likely faults and first readings.
 

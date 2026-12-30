@@ -32,7 +32,7 @@ Stop after three tests that led nowhere. Go back to the simplest thing that work
 
 ## The 1 kohm test
 
-It shows which way round a battery is connected without any risk to the board. USB out. The minus wire is on its pad. The other battery wire is **not** on its pad: a 1 kohm resistor (brown, black, red) joins the two. Plug the battery in and read the board's battery pads, red on plus. Above zero is right, even if it is low. A minus sign means reversed. Unplug, and take the resistor out.
+It shows which way round a battery is connected without any risk to the board. USB out. The minus wire is on its pad. The other battery wire is **not** on its pad: a 1 kohm resistor (brown, black, red) joins the two. Plug the battery in and read the board's battery pads, red on plus. More than 0.1 V is right, even if it is low. A minus sign means reversed. Almost 0 means that a clip isn't touching. Unplug, and take the resistor out.
 
 ## Meter in one minute
 

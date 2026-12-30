@@ -3,9 +3,10 @@ import re, sys
 from pathlib import Path
 
 LOCAL = re.compile(r'^\s*#\s*include\s*"([^"]+)"', re.M)
-WAIT = re.compile(r"\w\s*\(|\bSerial\b|pressed|held|down\b|^\s*(1|true)?\s*$", re.I)  # asks something outside, or never ends
+WAIT = re.compile(r"\w\s*\(|\bSerial\b|pressed|held|\bdown\b|isDown|anyDown|^\s*(1|true)?\s*$", re.I)  # asks something outside, or never ends
 BOUND = re.compile(r"millis\(|micros\(|timeout|deadline|tries|attempt|--|\+\+", re.I)
-LEAVES = re.compile(r"\b(break|return|goto)\b|restart\(|deep_sleep_start\(")
+LEAVES = re.compile(r"\b(break|return|goto)\b|restart\(|deep_sleep_start\(|vTaskDelay")
+ENDS = re.compile(r"nextPage|openNextFile|\.next\(|\bnext\w*\(")  # these run out by themselves
 
 def plain(text):
     """Comments and strings blanked out, with every line kept, so that line numbers still match."""
@@ -13,7 +14,7 @@ def plain(text):
 
 def freezes(name, text):
     """Waits on the outside world with no time limit. A stuck button or a missing cable then hangs the device, awake."""
-    text, out = plain(text), []
+    raw = text.splitlines(); text, out = plain(text), []
     for m in re.finditer(r"\b(while|for)\s*\(", text):
         i, depth = m.end(), 1
         while i < len(text) and depth: depth += {"(": 1, ")": -1}.get(text[i], 0); i += 1
@@ -36,9 +37,12 @@ def freezes(name, text):
                 if not depth: break
                 j -= 1
             body = text[j:end]
+        line = text.count(chr(10), 0, m.start())
+        counted = any(re.search(rf"\b{v}\s*(\+\+|--|[-+*/]=)|(\+\+|--)\s*{v}\b", body) for v in re.findall(r"\b([A-Za-z_]\w*)\s*(?:<=?|>=?)", test))  # a counter in the test that the body changes
+        if counted or ENDS.search(test) or "bounded:" in raw[line]: continue
         drains = re.fullmatch(r"\s*[\w.]+\.available\(\)(\s*>\s*0)?\s*", test) and "read" in body  # empties a buffer
         if WAIT.search(test) and not BOUND.search(test) and not LEAVES.search(body) and not drains:
-            out.append(f"{name}:{text.count(chr(10), 0, m.start()) + 1}: {m[1]} ({whole}) can wait forever; add a time limit")
+            out.append(f"{name}:{line + 1}: {m[1]} ({whole}) can wait forever; add a time limit, or end that line with // bounded: and the reason")
     return out
 
 def one_file(folder):

@@ -25,7 +25,7 @@ made = {c["part"] for c in cuts} | {f.stem for f in d.glob("mechanical/**/*.stl"
 errs += [f"instructions use [{u}], which is not in parts.csv, cuts.csv or a print" for u in sorted(used - known - made)]
 for c in cuts if plan else []:
     l, w = float(c["length"]) + float(c.get("extra") or 0), float(c["width"])
-    if len(re.findall(re.escape(c["part"]) + r"(?: #\d+)?(?: \[[^\]]*\])? \((?:" + re.escape(f"{l:g} x {w:g}") + "|" + re.escape(f"{w:g} x {l:g}") + r")[ )]", plan)) != int(c["qty"]): errs.append(f"cutting-plan.md doesn't match cuts.csv for {c['part']}: run cutlist.py again")
+    if len(re.findall(r"(?:: |, )" + re.escape(c["part"]) + r"(?: #\d+)?(?: \[[^\]]*\])? \((?:" + re.escape(f"{l:g} x {w:g}") + "|" + re.escape(f"{w:g} x {l:g}") + r")[ )]", plan)) != int(c["qty"]): errs.append(f"cutting-plan.md doesn't match cuts.csv for {c['part']}: run cutlist.py again")
 for m, n in re.findall(r"^## (.+): buy (\d+) of", plan, re.M):
     q = sum(float(p["qty"]) for p in parts if p["id"] == m)
     if q < int(n): errs.append(f"the cutting plan needs {n} of {m}, parts.csv has {q:g}")
@@ -33,12 +33,15 @@ if any(float(c["length"]) >= 686 for c in cuts) and not re.search(r"anchor|anti-
     errs.append("something here is 686 mm (27 in) or longer. If it stands on the floor, add a wall anchor to parts.csv and a **HOLD:** for it. If not, write why no anchor is needed in the instructions")
 errs += [f"{i} is never used in the instructions" for i in ids if i not in used]
 errs += [f"instructions link to missing file {f}" for f in re.findall(r"\]\(([^)#]+)\)", steps) if "://" not in f and f not in ("measure.md", "buy-list.md") and not (d / f).exists()]
-packs = [r for r, x in circuit.items() if x.get("polarity") or x.get("lead")]
-if packs:
-    lines_ = steps.splitlines(); ok = next((i for i, l in enumerate(lines_) if "HOLD:** must read" in l and "meter-tests.md" in l), None)
-    if ok is None: errs.append(f"{', '.join(packs)} has a plus and a minus that can be swapped. The step that finds plus needs a link to electronics/meter-tests.md and **HOLD:** must read ... V., both on the same line")
-    early = [l.strip()[:60] for l in lines_[:ok] if any(f"[{r}]" in l for r in packs) and re.search(r"\b(plug|connect|solder)", l, re.I)]
-    if early: errs.append(f"the battery is connected before the step that finds plus: {early[0]}")
+packs = {r: x for r, x in circuit.items() if x.get("polarity") and not x.get("lead")}
+lines_ = steps.splitlines(); JOIN = re.compile(r"\b(plug|connect|solder|attach|insert|clip|join|wire|put|fit)\b", re.I); NOT = re.compile(r"\b(not|never|don't|unplug|yet|until|leave)\b", re.I)
+for r, x in packs.items():
+    top = float(x["polarity"]["volts"][1])
+    ok = next((i for i, l in enumerate(lines_) if f"[{r}]" in l and "meter-tests.md" in l and any(float(h) == top for h in re.findall(r"HOLD:\*\* must read -?[\d.]+ to (-?[\d.]+) V", l))), None)
+    if ok is None: errs.append(f"{r} has a plus and a minus that can be swapped. The step that finds its plus needs, all on one line: [{r}], a link to electronics/meter-tests.md, and **HOLD:** must read ... to {top:g} V.")
+    ids_ = [r] + [q for q, y in circuit.items() if y.get("lead")]
+    early = [t.strip()[:70] for l in lines_[:ok] for t in re.split(r"(?<=[.!?;])\s", l) if any(f"[{q}]" in t for q in ids_) and JOIN.search(t) and not NOT.search(t)]
+    if early: errs.append(f"{r} is connected before the step that finds its plus: {early[0]}")
 # Sizes that nobody has taken from the real part yet. All of them go on one sheet, so that the person measures once.
 unsure = {}
 for f in sorted((d / "hardware").glob("*.json")):

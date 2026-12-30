@@ -13,6 +13,7 @@ import circuit, cutlist, guide, loads, sketch
 def with_battery(max_ma):
     def fault(w, c):
         c["parts"]["U1"]["charge_ma"] = 380
+        c["power"]["battery"] = {"5V": [3, 4.2], "3V3": [3.1, 3.5]}
         c["parts"]["J1"].update(max_charge_ma=max_ma, polarity={"plus": "VBUS", "minus": "GND", "volts": [3, 4.2]})
     return fault
 
@@ -56,6 +57,10 @@ FAULTS = {
     "label with no GPIO number": ("isn't known", lambda w, c: (chip()(w, c), c["parts"]["U1"].update(gpio={"GPIO25": 4, "EN": None}), c["parts"]["U1"].update(left=["5V", "GND", "GPIO25"], right=["3V3", "TX", "EN"]), w[4].update(to="U1.TX"), c["board"]["pins"].update({"U1.TX": c["board"]["pins"].pop("U1.GPIO34")}))),
     "power forgotten on a part with jobs": ("unconnected", lambda w, c: (c["parts"]["U2"].update(uses={"5V": "VCC", "GND": "GND"}), w.pop(2))),
     "battery on a pin that USB feeds": ("BACKFEED", lambda w, c: (chip()(w, c), c["net_volts"].update({"5V": 4.2}))),
+    "supply net with no expected reading": ("power: say what 3V3", lambda w, c: c["power"]["usb"].pop("3V3")),
+    "two grounds": ("ground: say which", lambda w, c: c["net_volts"].update(SOIL=0)),
+    "holder with no polarity": ("polarity", lambda w, c: c["parts"]["J1"].update(name="3xAA holder")),
+    "pack on VIN": ("BACKFEED", lambda w, c: (chip()(w, c), c["parts"]["U1"].update(left=["VIN", "GND", "GPIO25"]), w[0].update(to="U1.VIN"), c["net_volts"].update({"5V": 6}), c["parts"]["J1"].update(polarity={"plus": "VBUS", "minus": "GND", "volts": [4, 6]}))),
     "short inside a part": ("inside the part", lambda w, c: c["parts"]["U1"].update(joined=[["5V", "GND"]])),
 }
 
@@ -115,7 +120,7 @@ class MakerSkills(unittest.TestCase):
         self.assertIn("**HOLD:** must read 0.1 to 4.2 V.", text)
         self.assertIn("Solder only the wire **without** a flag, to U1.GND", text)
         self.assertIn("| S1.A | S1.B | silent, and beeps only while S1 is pressed", text)
-        order = [text.index("## " + t) for t in ("Before any power", "First power, with no battery", "Find plus", "First power on battery")]
+        order = [text.index("## " + t) for t in ("Before any power", "First power on USB, with no battery", "Find plus", "First power on battery")]
         self.assertEqual(order, sorted(order), "the battery comes last")
         beeps = text.split("## Find plus")[0].split("## Wires")[1]
         self.assertNotIn("J1.", beeps, "a beep test must never touch the battery")
@@ -128,11 +133,37 @@ class MakerSkills(unittest.TestCase):
             (d / "circuit.json").write_text(json.dumps(c))
             check = lambda: subprocess.run([sys.executable, str(SKILLS / "project-maker/scripts/check.py"), str(d)], capture_output=True, text=True)
             self.assertIn("**HOLD:** must read", check().stderr)
-            hold, step = "3. See [tests](electronics/meter-tests.md). **HOLD:** must read 0.1 to 4.2 V. Unplug it.\n", (d / "instructions.md").read_text()
+            hold, step = "3. Test [J1], see [tests](electronics/meter-tests.md). **HOLD:** must read 0.1 to 4.2 V. Unplug it.\n", (d / "instructions.md").read_text()
             (d / "electronics").mkdir(); (d / "electronics/meter-tests.md").write_text("# Meter tests\n")
             (d / "instructions.md").write_text(step + "3. Paint. **HOLD:** must be dry to the touch.\n"); self.assertIn("**HOLD:** must read", check().stderr)
-            (d / "instructions.md").write_text(step + hold); self.assertIn("before the step that finds plus", check().stderr)
+            (d / "instructions.md").write_text(step + hold); self.assertIn("before the step that finds its plus", check().stderr)
             (d / "instructions.md").write_text(hold + step); self.assertEqual(check().returncode, 0, check().stderr)
+
+    def test_a_usb_hold_does_not_count_for_the_battery(self):
+        text = "1. Plug in USB, see [tests](electronics/meter-tests.md). **HOLD:** must read 3.1 to 3.5 V. Stop.\n2. Solder [J1].\n"
+        with tempfile.TemporaryDirectory() as t:
+            d = Path(t) / "sample"; shutil.copytree(SAMPLE, d); wires, c = circuit.load(SAMPLE); with_battery(500)(wires, c)
+            (d / "circuit.json").write_text(json.dumps(c)); (d / "electronics").mkdir()
+            circuit.write_tests(wires, c, circuit.check_wires(wires, c)[1], d / "electronics/meter-tests.md")
+            (d / "instructions.md").write_text(text + (SAMPLE / "instructions.md").read_text())
+            r = subprocess.run([sys.executable, str(SKILLS / "project-maker/scripts/check.py"), str(d)], capture_output=True, text=True)
+            self.assertIn("J1 has a plus and a minus", r.stderr)
+            page = guide.build(d).read_text(encoding="utf-8")
+            self.assertIn('data-hi="3.5"', page); self.assertGreater(page.index("Find plus on J1"), page.index("no anchor is needed"))
+
+    def test_loose_cells_in_a_holder_get_their_own_test(self):
+        wires, c = circuit.load(SAMPLE); with_battery(500)(wires, c); c["parts"]["J1"].update(name="3xAA holder", holder=True)
+        with tempfile.TemporaryDirectory() as t:
+            out = Path(t) / "t.md"; circuit.write_tests(wires, c, circuit.check_wires(wires, c)[1], out); text = out.read_text()
+        self.assertIn("Take the cells out. Only then solder", text); self.assertNotIn("resistor", text)
+
+    def test_parts_with_similar_names_match_the_plan(self):
+        with tempfile.TemporaryDirectory() as t:
+            d = Path(t) / "sample"; shutil.copytree(SAMPLE, d)
+            with open(d / "cuts.csv", "a") as f: f.write("small panel,1,6mm ply,400,300,6\n")
+            for script in ("project-mechanical/scripts/cutlist.py", "project-maker/scripts/check.py"):
+                r = subprocess.run([sys.executable, str(SKILLS / script), str(d)], capture_output=True, text=True)
+                self.assertEqual(r.returncode, 0, r.stderr)
 
     def test_unmeasured_sizes_go_on_one_sheet(self):
         with tempfile.TemporaryDirectory() as t:
@@ -154,7 +185,8 @@ class MakerSkills(unittest.TestCase):
             self.assertIn("#define PIN_A 4", text); self.assertNotIn('"pins.h"', text)
         for code, bad in (("while (!digitalRead(4)) delay(10);", True), ("while (!digitalRead(4) && millis() - t < 2000) delay(10);", False),
                           ("while (!Serial) { delay(10); }", True), ("// while (!digitalRead(4))", False), ("while (WiFi.status() != 3) { if (++n > 20) break; }", False), ("while (digitalRead(4) == LOW) { spins++; }", True),
-                          ("while (!sensor.dataReady());", True), ("for (; digitalRead(4) == LOW;) { }", True), ("for (int i = 0; i < 9; i++) x(i);", False), ("while (Serial.available()) Serial.read();", False), ("do { x(); } while (digitalRead(4));", True)):
+                          ("while (!sensor.dataReady());", True), ("for (; digitalRead(4) == LOW;) { }", True), ("for (int i = 0; i < 9; i++) x(i);", False), ("while (Serial.available()) Serial.read();", False), ("do { x(); } while (digitalRead(4));", True), ("do { x(); } while (u8g2.nextPage());", False),
+                          ("while (WiFi.status() != 3 && i < 20) { i++; }", False), ("while (countdown > 0) { countdown--; }", False), ("while (!digitalRead(4)) {}  // bounded: hardware timer", False)):
             self.assertEqual(bool(sketch.freezes("x", code)), bad, code)
 
     def test_sketches_in_the_skill_never_wait_forever(self):
@@ -187,12 +219,13 @@ class MakerSkills(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             d = Path(t); (d / "electronics").mkdir(); wires, c = circuit.load(SAMPLE); with_battery(500)(wires, c)
             circuit.write_tests(wires, c, circuit.check_wires(wires, c)[1], d / "electronics/meter-tests.md")
-            (d / "instructions.md").write_text("1. Look.\n2. Do it: [tests](electronics/meter-tests.md). **HOLD:** must read 0.1 to 4.2 V. Unplug.\n3. Go on.\n")
+            (d / "instructions.md").write_text("1. Look. **HOLD:** must read 3.1 to 3.5 V. No.\n2. Do it on J1: [tests](electronics/meter-tests.md). **HOLD:** must read 0.1 to 4.2 V. Unplug.\n3. Go on.\n")
             text = guide.build(d, 2).read_text(encoding="utf-8")
         self.assertEqual(text.count("Find plus on"), 1)
-        self.assertEqual(text.count("<div class=hold>"), 1)
+        self.assertEqual(text.count("<div class=hold>"), 2)
+        self.assertLess(text.index("First power on battery"), text.index("Go on."))
         self.assertLess(text.index("Do it"), text.index("Find plus on")); self.assertLess(text.index("Find plus on"), text.index("Go on."))
-        self.assertLess(text.index("<div class=hold>"), text.index("solder the flagged wire"), "no soldering before the reading")
+        self.assertLess(text.rindex("<div class=hold>"), text.index("solder the flagged wire"), "no soldering before the reading")
         self.assertIn("Unit 2</option>", text)
 
     def test_stale_pins_are_reported(self):

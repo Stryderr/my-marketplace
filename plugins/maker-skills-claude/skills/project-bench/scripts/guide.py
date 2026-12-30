@@ -16,7 +16,7 @@ def gate(m):
 
 def names(text, d):
     """[U1] becomes the part's name with its id, because nobody at the bench knows what U1 is."""
-    f = d / "parts.csv"; item = {p["id"]: p["item"] for p in csv.DictReader(open(f, newline="", encoding="utf-8-sig"))} if f.exists() else {}
+    f = d / "parts.csv"; item = {p["id"]: p["item"] for p in csv.DictReader(f.read_text(encoding="utf-8-sig").splitlines())} if f.exists() else {}
     return re.sub(r"\[([^\]\[]+)\](?!\()", lambda m: f"**{item[m[1]]}** ({m[1]})" if m[1] in item else f"**{m[1]}**", text)
 
 def page(text, d, base):
@@ -48,12 +48,18 @@ def tests(m):
     return "\n<ul class=t>" + "".join(out) + "</ul>\n\n"
 
 def join(doc, tests):
-    """Puts the find-plus test inside the step that holds for it, so that it opens in its turn and the reading is typed once."""
-    step = re.compile(r'(href="#tests"(?:(?!</li>).)*?)<div class=hold>(?:(?!</div>).)*class=r(?:(?!</div>).)*</div>', re.S); parts = re.split(r"(?=<h2>)", tests); test = [p for p in parts if p.startswith("<h2>Find plus")]
-    if len(test) != 1 or len(step.findall(doc)) != 1: return doc, tests
-    inner = test[0].replace("<h2>", "<h3>").replace("</h2>", "</h3>")
-    # The test keeps its own hold, which stands before its last soldering step. The hold of the outer step would come after that.
-    return step.sub(lambda m: m[1] + inner, doc), "".join(p for p in parts if p is not test[0])
+    """Puts each find-plus test inside the step that names the same battery and the same reading, so that it opens in its turn and is typed once."""
+    parts = re.split(r"(?=<h2>)", tests); left = []
+    for p in parts:
+        name, last = re.match(r"<h2>Find plus on (\w+)", p), re.search(r'data-hi="([^"]+)"', p)
+        m = name and last and re.search(r'<li>(?:(?!</?li>).)*?\b' + name[1] + r'\b(?:(?!</?li>).)*?(<div class=hold>(?:(?!</div>).)*data-hi="' + re.escape(last[1]) + r'"(?:(?!</div>).)*</div>)', doc, re.S)
+        if not (m and 'href="#tests"' in m[0]): left.append(p); continue
+        # The test keeps its own hold, which stands before its last soldering step. The hold of the outer step would come after that.
+        doc = doc[:m.start(1)] + p.replace("<h2>", "<h3>").replace("</h2>", "</h3>") + doc[m.end(1):]
+    after = [p for p in left if p.startswith("<h2>First power on battery")]
+    if after and len(left) < len(parts) and not any(p.startswith("<h2>Find plus") for p in left):  # it belongs behind the last of those steps
+        end = max(m.end() for m in re.finditer(r"<h3>Find plus on .*?</ol>", doc, re.S)); doc = doc[:end] + after[0].replace("h2>", "h3>") + doc[end:]; left.remove(after[0])
+    return doc, "".join(left)
 
 def build(d, units=1):
     d = Path(d); doc = [page(names((d / "instructions.md").read_text(encoding="utf-8"), d), d, ".")]
