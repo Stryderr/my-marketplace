@@ -1,5 +1,5 @@
 """Runs the maker skill scripts on a small sample project, then plants faults that they must catch. Most of the faults come from a real build."""
-import copy, importlib.util, json, random, shutil, subprocess, sys, tempfile, unittest
+import contextlib, copy, importlib.util, io, json, random, shutil, subprocess, sys, tempfile, unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -55,6 +55,7 @@ FAULTS = {
     "button on a pin with no pull-up": ("no pull-up", lambda w, c: (button("GND")(w, c), c["parts"]["U1"].update(chip="ESP32"))),
     "label with no GPIO number": ("isn't known", lambda w, c: (chip()(w, c), c["parts"]["U1"].update(gpio={"GPIO25": 4, "EN": None}), c["parts"]["U1"].update(left=["5V", "GND", "GPIO25"], right=["3V3", "TX", "EN"]), w[4].update(to="U1.TX"), c["board"]["pins"].update({"U1.TX": c["board"]["pins"].pop("U1.GPIO34")}))),
     "power forgotten on a part with jobs": ("unconnected", lambda w, c: (c["parts"]["U2"].update(uses={"5V": "VCC", "GND": "GND"}), w.pop(2))),
+    "battery on a pin that USB feeds": ("BACKFEED", lambda w, c: (chip()(w, c), c["net_volts"].update({"5V": 4.2}))),
     "short inside a part": ("inside the part", lambda w, c: c["parts"]["U1"].update(joined=[["5V", "GND"]])),
 }
 
@@ -111,7 +112,7 @@ class MakerSkills(unittest.TestCase):
             out = Path(t) / "tests.md"
             circuit.write_tests(wires, c, circuit.check_wires(wires, c)[1], out)
             text = out.read_text()
-        self.assertIn("**HOLD:** must read 0.01 to 4.2 V.", text)
+        self.assertIn("**HOLD:** must read 0.1 to 4.2 V.", text)
         self.assertIn("Solder only the wire **without** a flag, to U1.GND", text)
         self.assertIn("| S1.A | S1.B | silent, and beeps only while S1 is pressed", text)
         order = [text.index("## " + t) for t in ("Before any power", "First power, with no battery", "Find plus", "First power on battery")]
@@ -127,7 +128,7 @@ class MakerSkills(unittest.TestCase):
             (d / "circuit.json").write_text(json.dumps(c))
             check = lambda: subprocess.run([sys.executable, str(SKILLS / "project-maker/scripts/check.py"), str(d)], capture_output=True, text=True)
             self.assertIn("**HOLD:** must read", check().stderr)
-            hold, step = "3. See [tests](electronics/meter-tests.md). **HOLD:** must read 0.01 to 4.2 V. Unplug it.\n", (d / "instructions.md").read_text()
+            hold, step = "3. See [tests](electronics/meter-tests.md). **HOLD:** must read 0.1 to 4.2 V. Unplug it.\n", (d / "instructions.md").read_text()
             (d / "electronics").mkdir(); (d / "electronics/meter-tests.md").write_text("# Meter tests\n")
             (d / "instructions.md").write_text(step + "3. Paint. **HOLD:** must be dry to the touch.\n"); self.assertIn("**HOLD:** must read", check().stderr)
             (d / "instructions.md").write_text(step + hold); self.assertIn("before the step that finds plus", check().stderr)
@@ -182,11 +183,34 @@ class MakerSkills(unittest.TestCase):
         self.assertAlmostEqual(loads.tips_at(25, 150, 1422), 25.9, delta=.1)
         self.assertAlmostEqual(loads.move("southern pine", 609.6, 3), .189 * 25.4, delta=.03)
 
+    def test_guide_puts_the_battery_test_inside_its_step(self):
+        with tempfile.TemporaryDirectory() as t:
+            d = Path(t); (d / "electronics").mkdir(); wires, c = circuit.load(SAMPLE); with_battery(500)(wires, c)
+            circuit.write_tests(wires, c, circuit.check_wires(wires, c)[1], d / "electronics/meter-tests.md")
+            (d / "instructions.md").write_text("1. Look.\n2. Do it: [tests](electronics/meter-tests.md). **HOLD:** must read 0.1 to 4.2 V. Unplug.\n3. Go on.\n")
+            text = guide.build(d, 2).read_text(encoding="utf-8")
+        self.assertEqual(text.count("Find plus on"), 1)
+        self.assertEqual(text.count("<div class=hold>"), 1)
+        self.assertLess(text.index("Do it"), text.index("Find plus on")); self.assertLess(text.index("Find plus on"), text.index("Go on."))
+        self.assertLess(text.index("<div class=hold>"), text.index("solder the flagged wire"), "no soldering before the reading")
+        self.assertIn("Unit 2</option>", text)
+
+    def test_stale_pins_are_reported(self):
+        with tempfile.TemporaryDirectory() as t:
+            d = Path(t); wires, c = circuit.load(SAMPLE); c["parts"]["U1"].update(uses={"LED": "GPIO25", "3V3": "3V3"})
+            for name, text in (("game", ""), ("game_one_file", "#define PIN_LED 9\n")):
+                (d / "electronics/firmware" / name).mkdir(parents=True); (d / "electronics/firmware" / name / f"{name}.ino").write_text(text)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out): circuit.write_pins(d, c)
+            self.assertIn("STALE", out.getvalue())
+            pins = (d / "electronics/firmware/game/pins.h").read_text()
+            self.assertIn("#define PIN_LED 25", pins); self.assertNotIn("3V3", pins)
+
     def test_guide_understands_holds(self):
-        text = "1. Read it. **HOLD:** must read 0.01 to 4.2 V. Unplug it.\n2. Beep it. **HOLD:** must be silent.\n3. Look. **HOLD:** must be under 4.3 V. Wait longer.\n"
+        text = "1. Read it. **HOLD:** must read 0.1 to 4.2 V. Unplug it.\n2. Beep it. **HOLD:** must be silent.\n3. Look. **HOLD:** must be under 4.3 V. Wait longer.\n"
         page = guide.page(text, SAMPLE, ".")
         self.assertEqual(page.count("class=hold"), 3)
-        self.assertIn('data-lo="0.01" data-hi="4.2"', page)
+        self.assertIn('data-lo="0.1" data-hi="4.2"', page)
         self.assertIn("Yes, it is under 4.3 V<", page)
         with self.assertRaises(SystemExit): guide.page("1. **HOLD:** check it well.\n", SAMPLE, ".")
 

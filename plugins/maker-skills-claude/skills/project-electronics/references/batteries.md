@@ -29,10 +29,13 @@ For one build, the meter test is better than a circuit. Add the fuse and diode w
 
 Find out, from a schematic, what sits between the battery and the regulator, and between USB and the regulator. Write it as one line in `notes.md`, such as "USB 5 V goes straight to the regulator. The battery reaches it through one diode." That line explains most later faults. Say so if the schematic is not the maker's own.
 
+**A board's own USB socket feeds its 5V pin.** Wire a charger's output or a battery straight to that pin, and the day that someone plugs in USB to upload code, 5 V goes into the cell with no charge control. That is a fire risk. Put a Schottky diode in the wire to the 5V pin (stripe toward the board), or use a controller that has battery pads. `circuit.py` refuses that link (`BACKFEED`) for parts that name their `chip`. Give any other part that puts out a voltage a `drives` field, such as `"drives": {"OUT": 5}`.
+
 ## Charging
 
 - Charge at half the capacity per hour or less by default, and never above what the cell's datasheet allows. Set `charge_ma` and `max_charge_ma`.
 - A small module's jumper can change the charge current. Check which way it is set on the real board.
+- The usual TP4056 board charges at 1 A, too much for a cell under 1000 mAh that allows one hour. A resistor sets it: current = 1200 / its ohms, so 1.2k gives 1 A and 3k gives 0.4 A. Compare with the marking on the real board.
 - Charge between 0 and 45 C (the usual figure; use the cell's datasheet), and never unattended.
 - A charger is not protection. Unless the listing or datasheet says that the pack has a protection board, treat it as unprotected.
 - An ESP32 can't read the battery by itself. For a warning or a cut-off, plan two 100k resistors and 100 nF to an ADC1 pin from the start. Warn at 3.5 V and sleep at 3.3 V.

@@ -21,12 +21,15 @@ WHY = {"start": "sets how the chip starts, so a part on it can stop it starting"
 
 POWER = re.compile(r"\+?\d+(\.\d+)?V|3V3|3\.3|V(IN|CC|DD|BUS|BAT|SYS|OUT|M|\+)|GND|G$|EN$|RST|RESET|BAT|B[+-]|OUT[+-]|IN[+-]|\+|-$", re.I)  # printed names of pins that carry power or reset
 
+def gpio(x, p):
+    """The GPIO number of a printed label. gpio in the part file maps labels such as D4."""
+    return x.get("gpio", {}).get(p, int(m[1]) if (m := re.fullmatch(r"(?:GPIO|IO|G)?(\d+)", p)) else None)
+
 def check_chip(r, x, net_of, buttons=()):
     """Refuses a pin with a second job, and a wake-up button on a pin that can't wake the chip. okay lists pins that were checked by hand."""
     if "chip" not in x: return []
     if x["chip"] not in CHIPS: return [f"{r}: no pin table for chip {x['chip']}. Known: {', '.join(CHIPS)}. Look its pins up and leave chip out"]
-    chip, errs = CHIPS[x["chip"]], []
-    number = lambda p: x.get("gpio", {}).get(p, int(m[1]) if (m := re.fullmatch(r"(?:GPIO|IO|G)?(\d+)", p)) else None)  # gpio maps printed labels such as D4 to GPIO numbers
+    chip, errs = CHIPS[x["chip"]], []; number = lambda p: gpio(x, p)
     for p in x["left"] + x["right"]:
         n = number(p)
         if f"{r}.{p}" not in net_of or p in x.get("okay", []): continue
@@ -64,8 +67,12 @@ def load(d):
 
 def write_pins(d, c):
     """pins.h for each sketch, so the code follows the part file. Removed while a part with jobs is still generic."""
-    jobs = {j: p for x in c["parts"].values() if not x.get("generic") for j, p in x.get("uses", {}).items() if ("PIN_" + j).isidentifier()}
+    jobs = {j: p for x in c["parts"].values() if not x.get("generic") for j, q in x.get("uses", {}).items() if ("PIN_" + j).isidentifier() and (p := gpio(x, q) if gpio(x, q) is not None else q if q.isidentifier() and not POWER.match(q) else None) is not None}
     for sketch in {f.parent for f in (d / "electronics" / "firmware").glob("*/*.ino")}:
+        if sketch.name.endswith("_one_file"):  # the file that people paste must not lag behind the wiring
+            old = dict(re.findall(r"#define PIN_(\w+) (\w+)", "".join(f.read_text(encoding="utf-8") for f in sketch.glob("*.ino"))))
+            if any(str(jobs.get(j)) != p for j, p in old.items()): print(f"STALE: the pins in {sketch.name} are old. Run sketch.py again")
+            continue
         (sketch / "pins.h").unlink(missing_ok=True)
         if jobs: (sketch / "pins.h").write_text("// Written by circuit.py from the part file. Change it there.\n#pragma once\n" + "".join(f"#define PIN_{j} {p}\n" for j, p in jobs.items()))
 
@@ -110,7 +117,10 @@ def check_wires(wires, c):
         ends = [t for t, n in net_of.items() if n == net]
         if len({g.find(t) for t in ends}) > 1: errs.append(f"OPEN: net {net} is in separate pieces: {ends}")
         if net not in c["net_volts"]: errs.append(f"net {net} has no entry in net_volts")
-    for r, x in c["parts"].items():
+    for r, x in c["parts"].items():  # a board with its own USB socket feeds its 5V pin, which then feeds whatever is wired to it
+        for p, v in x.get("drives", {p: 5 for p in x["left"] + x["right"] if x.get("chip") and re.fullmatch(r"5V|VBUS|VUSB|USB", p, re.I)}).items():
+            n = net_of.get(f"{r}.{p}")
+            if n and c["net_volts"].get(n, 0) < v * .95: errs.append(f"BACKFEED: {r}'s own USB socket puts {v} V on {r}.{p}, but net {n} is only {c['net_volts'].get(n)} V. A battery there would be charged with no control. Put a Schottky diode in the wire to that pin, or use the board's battery pads. If its page shows that this pin is protected, give the part \"drives\": {{}}")
         for p, vmax in x.get("vmax", {}).items():
             n = net_of.get(f"{r}.{p}")
             if n and c["net_volts"].get(n, 0) > vmax: errs.append(f"OVERVOLTAGE: {r}.{p} allows {vmax} V, net {n} is {c['net_volts'][n]} V")
@@ -144,7 +154,8 @@ def check_board(b, net_of, parts):
             if x1 != x2 and y1 != y2: errs.append(f"board: bare link {pts} must run straight along rows and columns"); continue
             for x in range(min(x1, x2), max(x1, x2) + 1):
                 for y in range(min(y1, y2), max(y1, y2) + 1): g.join((x, y), (x1, y1))
-    missing = set(net_of) - idle - set(b["pins"]) - set(b.get("off_board", []))
+    away = {f"{r}.{p}" for r, x in parts.items() for g2 in x.get("joined", []) if any(f"{r}.{p}" in b.get("off_board", []) for p in g2) for p in g2}
+    missing = set(net_of) - away - idle - set(b["pins"]) - set(b.get("off_board", []))
     if missing: errs.append(f"board: not placed and not listed in off_board: {sorted(missing)}")
     seen = {}
     for h, t in at.items():
@@ -166,6 +177,11 @@ def write_tests(wires, c, net_of, path):
     out = ["# Meter tests", "", "Written by circuit.py from the wiring list. Do them in this order, and stop at the first reading that is wrong."]
     def table(title, intro, rows, head="| Red probe | Black probe | Must read | Yours |"):
         if rows: out.extend(["", f"## {title}", "", intro, "", head, "|" + "---|" * (head.count("|") - 1)] + rows)
+    pressed = []
+    for r, x in parts.items():
+        for p, q in x.get("contacts", []):
+            if f"{r}.{p}" in net_of and f"{r}.{q}" in net_of: pressed.append(f"| {r}.{p} | {r}.{q} | silent, and beeps only while {r} is pressed or on | |")
+    table("Buttons and switches, before soldering them", "Beep mode, the loose part in your hand. This shows which legs belong together.", pressed)
     if b:
         spots = {}
         inside = {f"{r}.{p}" for r, x in parts.items() for grp in x.get("joined", []) for p in grp if f"{r}.{p}" not in {t for w in wires for t in (w["from"], w["to"])}}
@@ -176,11 +192,6 @@ def write_tests(wires, c, net_of, path):
         table("Board: these must stay silent", "Same setup, no button pressed.", [f"| {spots[m][0]} | {spots[n][0]} | silent | |" for i, m in enumerate(nets) for n in nets[i + 1:]])
     table("Wires: these must beep", "Beep mode, battery and USB unplugged. Touch the pad with that name, not the wire. Silent means that one end is on the wrong pad.",
           [f"| {w['from']} | {w['to']} | beep (wire {w['wire']}) | |" for w in wires if w["color"] != "bare" and not any(live(t) for t in (w["from"], w["to"]))])
-    pressed = []
-    for r, x in parts.items():
-        for p, q in x.get("contacts", []):
-            if f"{r}.{p}" in net_of and f"{r}.{q}" in net_of: pressed.append(f"| {r}.{p} | {r}.{q} | silent, and beeps only while {r} is pressed or on | |")
-    table("Buttons and switches", "Beep mode, nothing connected.", pressed)
     volts, grounds = c["net_volts"], [n for n in dict.fromkeys(net_of.values()) if c["net_volts"].get(n) == 0]
     packs = {r: x for r, x in parts.items() if x.get("polarity") and not x.get("lead")}
     cell = {n: x["polarity"]["volts"] for x in packs.values() for n, v in volts.items() if abs(v - x["polarity"]["volts"][1]) < .1}  # nets that carry the bare battery voltage, also behind a switch or a protection chip
@@ -220,7 +231,7 @@ def write_tests(wires, c, net_of, path):
                 f"2. Meter on DC volts. Touch red to one end and black to the other. It must read {lo:g} to {hi:g} V either way round, with or without a minus sign.",
                 "3. **No minus sign:** the wire on the red probe is plus. **Minus sign:** the wire on the black probe is plus. Put a tape flag marked + on the plus wire now.",
                 f"4. Unplug {r}. Solder only the wire **without** a flag, to {minus}, whatever its color.",
-                f"5. Sign test, USB still unplugged. Clip a 1 kohm resistor between the flagged wire and {far['plus'][0] if far['plus'] else 'plus'}, and plug {r} in. Read with red on {far['plus'][0] if far['plus'] else 'plus'} and black on {far['minus'][0] if far['minus'] else 'minus'}. The resistor keeps the current too small to do harm, and the reading may be low. **HOLD:** must read 0.01 to {hi:g} V. A minus sign means that it is reversed. Unplug it and start again at step 1.",
+                f"5. Sign test, USB still unplugged. Clip a 1 kohm resistor between the flagged wire and {far['plus'][0] if far['plus'] else 'plus'}, and plug {r} in. Read with red on {far['plus'][0] if far['plus'] else 'plus'} and black on {far['minus'][0] if far['minus'] else 'minus'}. The resistor keeps the current too small to do harm, and the reading may be low. **HOLD:** must read 0.1 to {hi:g} V. A minus sign means that it is reversed, and almost 0 means that a clip isn't touching. Unplug it and start again at step 1.",
                 f"6. Unplug {r}, take the resistor out, and solder the flagged wire to {plus}."]
     if packs and grounds and rails:
         table("First power on battery", "USB unplugged, battery plugged in, switch on. Volts mode, black probe on ground.",
@@ -240,15 +251,20 @@ def draw_pads(r, x, wires, parts, out):
             if m[5] not in (side, "both"): continue
             x0 = X(m[1]) - (m[3] if side == "back" else 0)
             ax.add_patch(plt.Rectangle((x0, m[2]), m[3], m[4], fc="#b8bec6", ec="#111", zorder=2)); ax.text(x0 + m[3] / 2, m[2] + m[4] / 2, m[0], ha="center", va="center", fontsize=7, zorder=3)
-        for p, (px, py, s) in x["pads"].items():
-            if s != side: continue
-            t = f"{r}.{p}"; ws = [w for w in wires if t in (w["from"], w["to"])]; col = COLORS.get(ws[0]["color"], "#111") if ws else "#667"
+        here = {p: v for p, v in x["pads"].items() if v[2] == side}; row = {}; gap = .2 / k  # one line of text, in mm of the part
+        for is_left in (True, False):  # labels keep their distance, also for a row of pads along a short edge
+            mine = sorted((p for p, v in here.items() if (X(v[0]) < W / 2) == is_left), key=lambda p: (round(here[p][1]), X(here[p][0]) if is_left else -X(here[p][0]))); ys = []
+            for p in mine: ys.append(max(here[p][1], ys[-1] + gap) if ys else here[p][1])
+            over = max(0, ys[-1] - H * 1.02) if ys else 0
+            row.update({p: y - over for p, y in zip(mine, ys)})
+        for p, (px, py, s) in here.items():
+            t = f"{r}.{p}"; ws = [w for w in wires if t in (w["from"], w["to"])]; col = "#667" if not ws else "#a0a" if any(parts[e.split(".", 1)[0]].get("polarity") for w in ws for e in (w["from"], w["to"])) else COLORS.get(ws[0]["color"], "#111")
             ax.add_patch(Circle((X(px), py), W * .035, fc="#d8b45a", ec=col, lw=2.5 if ws else .6, zorder=4))
             job = [j for j, q in x.get("uses", {}).items() if q == p and j != p]
             flags = [w["to"] if w["from"] == t else w["from"] for w in ws]  # a battery wire is named by its flag, because its color proves nothing
             flags = [("flagged +" if e.split(".", 1)[1] == q["plus"] else "not flagged") for e in flags if (q := parts[e.split(".", 1)[0]].get("polarity"))]
             left = X(px) < W / 2; label = p + (f" = {', '.join(job)}" if job else "") + (f"  (wire {', '.join(w['wire'] for w in ws)}{', ' + flags[0] if flags else ''})" if ws else "")
-            ax.annotate(label, (X(px), py), (-W * .08 if left else W * 1.08, py), ha="right" if left else "left", va="center", fontsize=8 if ws else 6.5,
+            ax.annotate(label, (X(px), py), (-W * .08 if left else W * 1.08, row[p]), ha="right" if left else "left", va="center", fontsize=8 if ws else 6.5,
                         weight="bold" if ws else "normal", color="#111" if ws else "#888", arrowprops=dict(arrowstyle="-", color=col, lw=1.2 if ws else .4), zorder=5)
         ax.set_xlim(-W * .75, W * 1.75); ax.set_ylim(H * 1.03, -H * .03); ax.set_aspect("equal"); ax.axis("off")
     save(fig, out)
@@ -297,13 +313,14 @@ def draw_wiring(wires, c, out):
                 y -= max(1, .62 * ends.count(f"{r}.{p}"))  # room for every wire on a shared pin
             depth = max(depth, py - y)
         box[r] = (px, py - depth + .1, W, depth + .5)
-    fig, ax = plt.subplots(); lanes, used = {}, {}
+    fig, ax = plt.subplots(); lanes, used, drawn = {}, {}, []
     for w in wires:
         (x1, y1, s1), (x2, y2, s2) = pos[w["from"]], pos[w["to"]]
         # Wires sharing a pin fan out slightly so each stays visible.
         o1 = used.get(w["from"], 0) * .55; used[w["from"]] = used.get(w["from"], 0) + 1
         o2 = used.get(w["to"], 0) * .55; used[w["to"]] = used.get(w["to"], 0) + 1
         y1, y2, col = y1 - o1, y2 - o2, COLORS.get(w["color"], "#111")
+        if any(c["parts"][t.split(".", 1)[0]].get("polarity") for t in (w["from"], w["to"])): col = "#a0a"  # not red and black: a battery lead's colors prove nothing
         def lane(x, s):
             k = lanes.get((x, s), 0); lanes[(x, s)] = k + 1
             return x + s * (.9 + .32 * k)
@@ -314,9 +331,14 @@ def draw_wiring(wires, c, out):
             low = min(v[1] for v in box.values()) - .8 - .32 * lanes.get("low", 0); lanes["low"] = lanes.get("low", 0) + 1
             pts = [(x1, y1), (a, y1), (a, low), (b2, low), (b2, y2), (x2, y2)]
         for (ax1, ay1), (ax2, ay2) in zip(pts, pts[1:]):
+            for i, lo, hi, n in drawn:
+                a = (ax1, ax2, ay1, ay2)
+                if abs(a[2 * i] - lo[i]) < .05 and abs(a[2 * i + 1] - lo[i]) < .05 and abs(lo[i] - hi[i]) < .05 and min(max(a[2 - 2 * i:4 - 2 * i]), hi[1 - i]) - max(min(a[2 - 2 * i:4 - 2 * i]), lo[1 - i]) > .3:
+                    print(f"MOVE: wires {n} and {w['wire']} lie on top of each other in the wiring diagram; change pos a little in circuit.json")
             for r, (bx, by, bw, bh) in box.items():
                 if max(ax1, ax2) > bx + .01 and min(ax1, ax2) < bx + bw - .01 and max(ay1, ay2) > by and min(ay1, ay2) < by + bh:
                     print(f"MOVE: wire {w['wire']} runs behind {r} in the wiring diagram; change pos in circuit.json")
+        drawn += [(i, (min(p[0], q[0]), min(p[1], q[1])), (max(p[0], q[0]), max(p[1], q[1])), w["wire"]) for p, q in zip(pts, pts[1:]) for i in (0, 1)]
         ax.plot(*zip(*pts), color="white", lw=4.5, zorder=2, solid_joinstyle="round")
         ax.plot(*zip(*pts), color=col, lw=2.2, zorder=2.1, solid_joinstyle="round")
         for x, y, s in ((x1, y1, s1), (x2, y2, s2)):
@@ -353,8 +375,9 @@ def draw_board(b, net_of, parts_info, out):
             if (l.get("side", "bottom") == "bottom") != bottom: continue
             xs, ys = [X(p[0]) for p in l["path"]], [p[1] for p in l["path"]]
             ax.plot(xs, ys, color=COLORS[l.get("color", "bare")], lw=3, zorder=3, alpha=.85, ls="--" if l.get("insulated") else "-")
+            if l.get("insulated"): ax.plot([xs[0], xs[-1]], [ys[0], ys[-1]], "o", color=COLORS[l.get("color", "bare")], ms=6, zorder=3.5)  # where its two ends are soldered
         for t, h in b["pins"].items():
-            ax.add_patch(Circle((X(h[0]), h[1]), .2, fc="#888", ec="#222", zorder=4))
+            ax.add_patch(Circle((X(h[0]), h[1]), .2, fc="#888" if t in net_of else "white", ec="#222", zorder=4))  # hollow = a pin that stays unused
             ax.text(X(h[0]), h[1] + .38, t if bottom or parts_info[t.split(".", 1)[0]].get("wire_holes") else t.split(".", 1)[1], ha="center", va="center", fontsize=5.5, zorder=7)
         ax.set_xlim(-.6, C + 1.1); ax.set_ylim(R + 1.1, -.5); ax.set_aspect("equal"); ax.axis("off")
     save(fig, out)

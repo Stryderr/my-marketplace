@@ -69,6 +69,7 @@ Colors: red, black, yellow, green, blue, white, orange, purple, brown, gray. Use
 - `lead: true` goes on a loose lead or adapter between a battery and a board, if you list it as a part. The tests then follow the wire through it.
 - `chip` is ESP32, ESP32-S2, ESP32-S3, ESP32-C3 or ESP32-C6. The script then refuses pins that have a second job. Add `gpio` if the printed labels aren't GPIO numbers (`{"D4": 6, "NC": null}`), `"wakes": ["SELECT"]` for buttons that wake it from sleep, and `okay` for a pin that you checked by hand.
 - `polarity` goes on every battery: `{"plus": "+", "minus": "-", "volts": [3.0, 4.2]}`. The script writes a test that finds plus with a meter before anything is soldered, and refuses a battery without it.
+- `drives` is what a pin puts out: `{"5V": 5}`. Boards that name their `chip` get this for their 5V pin by themselves, because their own USB socket feeds it. The script then refuses a battery on that pin.
 - `contacts` goes on every button and switch: `"contacts": [["A1", "B1"]]` are the pins that join only while it is pressed. The script refuses a button that would always read as pressed, and writes the test for it.
 - `"generic": true` marks a part that isn't chosen yet. Use the jobs as its pin names. The diagrams then show jobs, and no `pins.h` is written.
 - `symbol` is a schemdraw name for a two-pin part, such as Resistor, LED, Capacitor2, Diode, Button, Switch, Battery, Fuse, Motor or Speaker. The first pin goes on the left: the anode for LED and Diode. For Battery and Capacitor2, look at the drawing to see which end is positive.
@@ -77,6 +78,8 @@ Colors: red, black, yellow, green, blue, white, orange, purple, brown, gray. Use
 If the real board has letters and numbers printed on it, copy them into `board` as `col_names` and `row_names` (lists), so that the picture, the tests and the board in their hand use the same names.
 
 The power tests cover every net with a red wire or a pin with a supply name. If one is missing from `meter-tests.md`, list the supply nets yourself: `"rails": ["3V3", "VBAT"]` at the top level.
+
+`board` describes one perfboard. If there are more, describe the main one and keep the others simple enough to draw by hand.
 
 Leave out `board` when nothing is soldered to perfboard. Otherwise `pins` gives each pin's hole as [column, row], counted from the top left of the component side, at the part's true pin spacing (one hole is 2.54 mm). Give the empty pins their holes too, because a link that touches one can put 5 V on the chip. `links` are the joins on the board. A bare link runs along rows and columns and touches every hole it passes. An insulated one touches only its ends. A wire that leaves the board lands in its own hole: add a part for it with `"wire_holes": true` (it needs no row in `parts.csv`), or list pins that aren't on the board in `off_board`. If any end of a net is off the board, note in the wire table which hole its wire goes to.
 
@@ -87,7 +90,7 @@ python3 -m venv venv && venv/bin/pip install schemdraw matplotlib
 venv/bin/python "${CLAUDE_PLUGIN_ROOT}/skills/project-electronics/scripts/circuit.py" PROJECT_DIR
 ```
 
-The script refuses to draw until it finds no shorts between nets, no broken nets, no forgotten pins, no overvoltage, no battery charged too fast, no battery without a polarity, no button that is always pressed and no risky chip pin. Fix the files, not the script. A `MOVE` line means a wire is hidden behind a part, so change `pos` until none are left. Then look at each picture and move parts with `pos` if wires cross too much or run behind a box.
+The script refuses to draw until it finds no shorts between nets, no broken nets, no forgotten pins, no overvoltage, no 5 V fed back into a battery, no battery charged too fast, no battery without a polarity, no button that is always pressed and no risky chip pin. Fix the files, not the script. A `MOVE` line means a wire is hidden behind a part, so change `pos` until none are left. Then look at each picture and move parts with `pos` if wires cross too much or run behind a box.
 
 It writes, in `electronics/`:
 

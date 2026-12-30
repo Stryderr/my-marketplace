@@ -26,15 +26,18 @@ const int SAFE[] = {0, 1, 2, 3, 6, 7, 18, 19, 20, 21, 22, 23};                  
 #else
 #error "Add a SAFE pin list for this chip first"
 #endif
+const int VOLT_PINS[] = {-1};                              // pins that measure a voltage, such as a battery divider. They are read, not tested
 const int N = sizeof(SAFE) / sizeof(SAFE[0]);
 enum Lvl { FREE_, LOW_, HIGH_, ODD_ } lvl[N];
 
+bool isAnalog(int p) { for (int x : VOLT_PINS) if (x == p) return true; return false; }
 bool isButton(int p) { for (int x : BTN) if (x == p) return true; return false; }
-void restAll() { for (int p : SAFE) pinMode(p, INPUT_PULLUP); delay(3); }
+void restAll() { for (int p : SAFE) if (!isAnalog(p)) pinMode(p, INPUT_PULLUP); delay(3); }
 
 // Step 1: only the ~45k internal pulls are used (3.3 V / 45k = 0.07 mA), nothing is driven.
 void levels() {
   for (int i = 0; i < N; i++) {
+    if (isAnalog(SAFE[i])) { lvl[i] = ODD_; Serial.printf("GPIO%d reads %d mV\n", SAFE[i], (int)analogReadMilliVolts(SAFE[i])); continue; }
     pinMode(SAFE[i], INPUT_PULLUP);   delay(3); bool up = digitalRead(SAFE[i]);
     pinMode(SAFE[i], INPUT_PULLDOWN); delay(3); bool dn = digitalRead(SAFE[i]);
     lvl[i] = up && !dn ? FREE_ : !up && !dn ? LOW_ : up && dn ? HIGH_ : ODD_;
@@ -47,7 +50,7 @@ void levels() {
 // Step 2: pull ONE pin low, open drain, weakest drive, 50 us, and see which others follow.
 void bridges() {
   for (int i = 0; i < N; i++) {
-    if (lvl[i] == LOW_) continue;                       // already low, would show false bridges
+    if (lvl[i] == LOW_ || isAnalog(SAFE[i])) continue;                       // already low, would show false bridges
     int p = SAFE[i];
     gpio_set_drive_capability((gpio_num_t)p, GPIO_DRIVE_CAP_0);
     digitalWrite(p, HIGH);
@@ -56,7 +59,7 @@ void bridges() {
     delayMicroseconds(50);
     bool stillHigh = digitalRead(p);
     uint32_t follow = 0;
-    for (int j = 0; j < N; j++) if (j != i && lvl[j] != LOW_ && !digitalRead(SAFE[j])) follow |= 1UL << j;
+    for (int j = 0; j < N; j++) if (j != i && lvl[j] != LOW_ && !isAnalog(SAFE[j]) && !digitalRead(SAFE[j])) follow |= 1UL << j;
     digitalWrite(p, HIGH);
     pinMode(p, INPUT_PULLUP);
     gpio_set_drive_capability((gpio_num_t)p, GPIO_DRIVE_CAP_DEFAULT);

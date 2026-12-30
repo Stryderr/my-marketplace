@@ -1,5 +1,5 @@
-"""Usage: python guide.py PROJECT_DIR   Turns instructions.md and the meter tests into guide.html: one offline page for a phone at the bench.
-Steps get tick boxes that are remembered. A line that starts with HOLD: keeps everything after it closed until the right reading is entered."""
+"""Usage: python guide.py PROJECT_DIR [UNITS]   Turns instructions.md and the meter tests into guide.html: one offline page for a phone at the bench.
+Steps get tick boxes that are remembered. A line that starts with HOLD: keeps everything after it closed until the right reading is entered. With UNITS, such as 2, each unit being built keeps its own ticks and readings."""
 import base64, csv, html, io, re, sys
 from pathlib import Path
 import markdown
@@ -47,27 +47,38 @@ def tests(m):
         out.append(f"<li><b>{red}</b> to <b>{black}</b>: {want}</li>")
     return "\n<ul class=t>" + "".join(out) + "</ul>\n\n"
 
-def build(d):
+def join(doc, tests):
+    """Puts the find-plus test inside the step that holds for it, so that it opens in its turn and the reading is typed once."""
+    step = re.compile(r'(href="#tests"(?:(?!</li>).)*?)<div class=hold>(?:(?!</div>).)*class=r(?:(?!</div>).)*</div>', re.S); parts = re.split(r"(?=<h2>)", tests); test = [p for p in parts if p.startswith("<h2>Find plus")]
+    if len(test) != 1 or len(step.findall(doc)) != 1: return doc, tests
+    inner = test[0].replace("<h2>", "<h3>").replace("</h2>", "</h3>")
+    # The test keeps its own hold, which stands before its last soldering step. The hold of the outer step would come after that.
+    return step.sub(lambda m: m[1] + inner, doc), "".join(p for p in parts if p is not test[0])
+
+def build(d, units=1):
     d = Path(d); doc = [page(names((d / "instructions.md").read_text(encoding="utf-8"), d), d, ".")]
     pads = sorted((d / "electronics").glob("pads-*.png")); meter = d / "electronics" / "meter-tests.md"
     if pads: doc.append(page("## Where each wire goes on the real parts\n\n" + "\n\n".join(f"![{p.stem}](electronics/{p.name})" for p in pads), d, "."))
     plan = d / "mechanical/cutting-plan.md"
     if plan.exists(): doc.append("<a id=cuts></a>" + page(cutting(plan.read_text(encoding="utf-8")), d, "mechanical"))
-    if meter.exists(): doc.append("<a id=tests></a>" + page(meter.read_text(encoding="utf-8").replace("# Meter tests", "## Meter tests", 1), d, "electronics"))
+    if meter.exists():
+        doc[0], rest = join(doc[0], page(meter.read_text(encoding="utf-8").replace("# Meter tests", "## Meter tests", 1), d, "electronics")); doc.append("<a id=tests></a>" + rest)
     if (d / "viewer.html").exists(): doc.insert(0, '<p><a href="viewer.html">Open the 3D view</a>. Turn it, pull it apart or cut it open.</p>')
     out = d / "guide.html"
-    out.write_text(PAGE.replace("__ID__", html.escape(d.resolve().name, quote=True)).replace("__BODY__", "".join(f"<section>{x}</section>" for x in doc)), encoding="utf-8")
+    out.write_text(PAGE.replace("__ID__", html.escape(d.resolve().name, quote=True)).replace("__UNITS__", "" if units < 2 else "<select id=u aria-label=Unit>" + "".join(f"<option value={k}>Unit {k}</option>" for k in range(1, units + 1)) + "</select>").replace("__BODY__", "".join(f"<section>{x}</section>" for x in doc)), encoding="utf-8")
     return out
 
 PAGE = """<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Build guide</title><style>
 :root{color-scheme:light dark}body{font:18px/1.5 system-ui;max-width:46rem;margin:auto;padding:0 16px 40vh}img{max-width:100%;background:#fff;border-radius:8px}code{overflow-wrap:anywhere}table{border-collapse:collapse;display:block;overflow-x:auto}td,th{border:1px solid #8886;padding:6px 10px}
 li{margin:14px 0}li:has(>input){position:relative;padding-left:42px;min-height:32px}ol,ul.t{padding-left:34px}ul.t{list-style:none;padding-left:0}li>input{position:absolute;left:4px;top:0;width:30px;height:30px;margin:0}li:has(>input:checked){opacity:.5}
-#bar{position:sticky;top:0;z-index:2;background:Canvas;padding:10px 0;display:flex;gap:12px;align-items:center}progress{flex:1;height:14px}button{min-height:44px;font:inherit;padding:0 14px;margin:4px 8px 4px 0}
+#bar{position:sticky;top:0;z-index:2;background:Canvas;padding:10px 0;display:flex;gap:12px;align-items:center}progress{flex:1;height:14px}button,select{min-height:44px;font:inherit;padding:0 14px;margin:4px 8px 4px 0}
 .hold{border:3px solid #d97706;border-radius:10px;padding:10px 14px;margin:10px 0}.hold.ok{border-color:#15803d}.hold .r{width:6em;font:inherit;min-height:40px}.no{color:#dc2626;font-weight:600}.shut{display:none}
 #wait{border:2px dashed #8888;border-radius:10px;padding:14px;margin:14px 0}@media print{#bar,#wait{display:none}.shut{display:revert}}</style>
-<div id=bar><progress id=p value=0></progress><span id=n></span><button id=go>Next step</button></div>__BODY__
+<div id=bar>__UNITS__<progress id=p value=0></progress><span id=n></span><button id=go>Next step</button></div>__BODY__
 <script>document.querySelectorAll('ol>li,ul.t>li').forEach(l=>{const b=document.createElement('input');b.type='checkbox';b.ariaLabel='Done';l.prepend(b)});
-const K='build:__ID__',B=[...document.querySelectorAll('li>input')],H=[...document.querySelectorAll('.hold')];let S={};try{S=JSON.parse(localStorage[K]||'{}')}catch(e){}
+const sel=document.getElementById('u'),K0='build:__ID__';let unit=1;try{unit=localStorage[K0+':unit']||1}catch(e){}
+if(sel){sel.value=unit;sel.onchange=()=>{localStorage[K0+':unit']=sel.value;location.reload()}}
+const K=K0+(sel?':'+sel.value:''),B=[...document.querySelectorAll('li>input')],H=[...document.querySelectorAll('.hold')];let S={};try{S=JSON.parse(localStorage[K]||'{}')}catch(e){}
 // Ticks and readings are kept by heading and text, so a new guide keeps those of steps that did not change. Equal steps get a number, so that unit 2 never uses unit 1's reading
 const keep=()=>{try{localStorage[K]=JSON.stringify(S)}catch(e){}};
 const T=[...document.querySelectorAll('h1,h2,h3,h4,li>input,.hold')],seen={},K1=new Map();let head='';
@@ -89,4 +100,6 @@ H.forEach(h=>{const r=h.querySelector('.r');if(r){const v=num(S[K1.get(h)]||'');
  h.querySelectorAll('.a').forEach(a=>a.onclick=()=>answer(h,a.dataset.ok==='1',a.textContent))});
 go.onclick=()=>B.find(b=>!b.checked&&!b.closest('.shut'))?.parentNode.scrollIntoView({block:'center',behavior:'smooth'});show()</script></html>"""
 
-if __name__ == "__main__": out = build(sys.argv[1]); print(f"OK: {out}, {out.stat().st_size // 1024} KB")
+if __name__ == "__main__":
+    out = build(sys.argv[1], int((sys.argv[2:] or [1])[0])); also = sorted({f for f in re.findall(r'href="([^"#:]+)"', out.read_text(encoding="utf-8"))})
+    print(f"OK: {out}, {out.stat().st_size // 1024} KB" + (f". Send these with it, in the same folders, because it links to them: {', '.join(also)}" if also else ""))

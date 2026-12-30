@@ -7,7 +7,7 @@ description: "Writes and compiles code for hobby boards (ESP32, S3, C3, Pico, Ar
 
 Code that a person can paste in, that tells them what is wrong, and that never locks up.
 
-In a `project-maker` folder, the circuit comes first: `project-electronics` writes `pins.h` from the part file. Helping someone flash a board right now? Go straight to [first-flash.md](references/first-flash.md) and give one step at a time.
+In a `project-maker` folder, the circuit comes first. `circuit.py` writes `pins.h` from the part file into each folder in `electronics/firmware/` that already has its `.ino`, so make the sketch, run `circuit.py`, then join the sketch. After any change of pins, do the last two again. A `STALE` line means that the file to paste still has the old pins. Helping someone flash a board right now? Go straight to [first-flash.md](references/first-flash.md) and give one step at a time.
 
 ## What you deliver
 

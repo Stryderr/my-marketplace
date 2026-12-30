@@ -68,7 +68,7 @@ For someone who likes to read ahead, make the phone guide. It has tick boxes, pi
 
 ```bash
 venv/bin/pip install markdown pillow
-venv/bin/python "${CLAUDE_PLUGIN_ROOT}/skills/project-bench/scripts/guide.py" PROJECT_DIR
+venv/bin/python "${CLAUDE_PLUGIN_ROOT}/skills/project-bench/scripts/guide.py" PROJECT_DIR 2   # 2 = units being built; each keeps its own readings
 ```
 
 ## Photos

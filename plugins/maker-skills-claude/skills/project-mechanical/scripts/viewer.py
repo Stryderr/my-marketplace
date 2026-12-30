@@ -12,7 +12,7 @@ def write_viewer(parts, path, title="Assembly", colors=None, lift=None, tol=0.08
         v, f = s.tessellate(tol, ang)
         lines = []
         for e in s.edges():
-            k = 2 if e.geom_type.name == "LINE" else 13
+            k = 2 if e.geom_type.name == "LINE" else 1 + max(12, min(48, int(e.length / 1.5)))
             p = [tuple(e.position_at(t)) for t in np.linspace(0, 1, k)]
             for a, b in zip(p, p[1:]): lines += [a, b]
         meshes[n] = (np.array([tuple(p) for p in v]), np.array(f), np.array(lines))
@@ -73,7 +73,7 @@ function draw(){const w=c.clientWidth,h=c.clientHeight,r=devicePixelRatio||1;if(
  g.uniformMatrix3fv(U('rot'),false,[X[0],Y[0],Z[0],X[1],Y[1],Z[1],X[2],Y[2],Z[2]]);
  for(const p of D.parts){const on=p.box.checked,L=p.lift.map(v=>v*ex);p.tag.style.display=on&&names?'':'none';if(!on)continue;g.uniform3fv(U('col'),p.rgb);g.uniform3fv(U('lift'),L);
   g.uniform1f(U('line'),0);g.uniform1f(U('bias'),0);g.bindVertexArray(p.A);g.drawElements(g.TRIANGLES,p.nf,g.UNSIGNED_INT,0);
-  g.uniform1f(U('line'),1);g.uniform1f(U('bias'),.002);g.bindVertexArray(p.B);g.drawArrays(g.LINES,0,p.nl);
+  g.uniform1f(U('line'),1);g.uniform1f(U('bias'),.0006);g.bindVertexArray(p.B);g.drawArrays(g.LINES,0,p.nl);
   const d=p.mid.map((v,i)=>v+L[i]-M[i]),dot=a=>a[0]*d[0]+a[1]*d[1]+a[2]*d[2];
   p.tag.style.left=(dot(X)+pan[0])*z*as[0]*w/2+w/2+'px';p.tag.style.top=h/2-(dot(Y)+pan[1])*z*as[1]*h/2+'px'}
 }

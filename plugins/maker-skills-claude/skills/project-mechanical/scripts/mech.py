@@ -61,6 +61,10 @@ def tube(points, d):
     for p in pts[1:-1]: solid += bd.Pos(p) * bd.Sphere(d / 2)
     return solid
 
+def wire_length(points, strip=3, slack=10):
+    """What to cut for a wire along these points, in mm: the path, both stripped ends, and some slack. Put it in length_mm in wires.csv."""
+    return round(sum(np.linalg.norm(np.subtract(b, a)) for a, b in zip(points, points[1:])) + 2 * strip + slack)
+
 def slide(name, parts, way, far):
     """Can this part really be put in? Moves it from its place out along way=(x, y, z) for far mm and reports the first thing it hits."""
     n = bd.Vector(*way).normalized(); thin = min(parts[name].bounding_box().size); steps = max(2, int(far / max(.25, thin / 8)))  # steps too small to jump past anything
@@ -71,7 +75,8 @@ def slide(name, parts, way, far):
     return []
 
 def cut(parts, axis, at):
-    """The same parts with everything beyond at mm on that axis removed. render() it to see what rests on what inside."""
+    """The same parts with everything beyond at mm on that axis removed. render() it to see what rests on what inside:
+    x with view=(20, 0), z with view=(60, -90). y keeps the far side, so use view=(20, -90)."""
     big = 1e4; box = bd.Box(big, big, big); shift = {"x": (at - big / 2, 0, 0), "y": (0, at + big / 2, 0), "z": (0, 0, at - big / 2)}[axis]
     kept = {n: s & (bd.Pos(*shift) * box) for n, s in parts.items()}
     return {n: s for n, s in kept.items() if s and s.solids()}
@@ -104,8 +109,8 @@ def render(parts, path, colors=None, view=(25, -55), px=1100):
     for ax in (0, 1):  # and where one face stands in front of another of the same color, such as raised letters
         d = np.diff(np.where(depth < -1e8, 0, depth), axis=ax, prepend=0.); line |= (np.abs(np.diff(d, axis=ax, prepend=0.)) > max(.3, 1.2 / k)) & (who >= 0)
     img[line] *= .45
-    fig = plt.figure(figsize=(Wd / 130, Ht / 130 + .5)); axs = fig.add_axes([0, 0, 1, Ht / (Ht + 65)]); axs.imshow(img, interpolation="antialiased"); axs.axis("off")
-    fig.legend(handles=[plt.Line2D([], [], marker="s", ls="", color=(colors or {}).get(n, pal[i % 6]), label=n) for i, n in enumerate(parts)], loc="upper left", ncol=5, fontsize=7, frameon=False)
+    ncol = max(1, min(5, Wd // 200)); top = 25 + 20 * -(-len(parts) // ncol); fig = plt.figure(figsize=(Wd / 130, (Ht + top) / 130)); axs = fig.add_axes([0, 0, 1, Ht / (Ht + top)]); axs.imshow(img, interpolation="antialiased"); axs.axis("off")
+    fig.legend(handles=[plt.Line2D([], [], marker="s", ls="", mec="#555", mew=.6, color=(colors or {}).get(n, pal[i % 6]), label=n) for i, n in enumerate(parts)], loc="upper left", ncol=ncol, fontsize=7, frameon=False)
     fig.savefig(path, dpi=150, facecolor="white"); plt.close(fig)
 
 def _inches(mm):

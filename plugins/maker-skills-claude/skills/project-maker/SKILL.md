@@ -72,7 +72,7 @@ Work in one folder named for the project:
 - `project.md`: goal, decisions with reasons, assumptions, and a table of key sizes. Each size says where it came from: measured, datasheet link, or assumed.
 - `parts.csv`: every part, fastener, material and consumable, with this header:
   `id,item,spec,qty,pack_size,price,price_checked,source,link,have,swap`
-  Circuit parts use the same id as in the circuit (`U1`). Board and sheet stock uses its material name from `stock.csv`. `have` is yes, ordered or no, taken from what they told you, never guessed. `swap` says what makes a different one acceptable.
+  Circuit parts use the same id as in the circuit (`U1`). Board and sheet stock uses its material name from `stock.csv`. `have` is yes, ordered, no, or ask for small things that they haven't mentioned. Never guess it. `swap` says what makes a different one acceptable.
 - `hardware/`: one small JSON file for each bought part that the design is shaped around, with its size and pins. See "Keep parts swappable".
 - `mechanical/` and `electronics/`: made by the other two skills. Read the skill before you make its files.
 - `instructions.md`: see step 4.
@@ -95,7 +95,7 @@ A part file holds everything that a swap would change, and nothing else repeats 
  "pads": {"D1": [1.3, 4.3, "front"]}, "uses": {"SELECT": "D1"}}
 ```
 
-`size` is width, length and height at the tallest spot. `size_from` is measured, datasheet, listing or assumed. `check.py` puts every size that isn't measured on one sheet, `measure.md`, and says NOT READY for final prints until those are done. Put anything else that the design needs to know in `measure`. The `project-electronics` skill explains the pin fields.
+`size` is width, length and height at the tallest spot. `size_from` is measured, datasheet, listing or assumed, or a list of three when they differ. A height that you guessed is assumed, even when the listing gave the other two. `check.py` puts every size that isn't measured on one sheet, `measure.md`, and says NOT READY for final prints until those are done. Put anything else that the design needs to know in `measure`. The `project-electronics` skill explains the pin fields.
 
 While a part is open, its file has `"generic": true`, the size limit as its size, and jobs in place of pin names. The model reads sizes from the file, and the circuit and code read pins from it, so a swap is one new file and one changed line.
 
@@ -118,10 +118,10 @@ Follow the order of stages in `project-bench`: bare controller first, fit test, 
 **A step that can destroy something gets a hold.** Write what it must read, then what to do if it doesn't:
 
 ```
-12. Do the test for the battery wires in [meter-tests.md](electronics/meter-tests.md). **HOLD:** must read 0.01 to 4.2 V. A minus sign means that it is reversed, so unplug it and start that test again.
+12. Do the test for the battery wires in [meter-tests.md](electronics/meter-tests.md). **HOLD:** must read 0.1 to 4.2 V. A minus sign means that it is reversed, so unplug it and start that test again.
 ```
 
-Keep the link and the hold on one line. Units are V, mm or in. It can also say `must beep.`, `must be silent.` or `must be dry to the touch.` The phone guide keeps the later steps closed until the reading is right. Put the hold where the mistake is still free to fix, say it once, and don't mention the shortcut beside it.
+Keep the link and the hold on one line. Units are V, mm or in. It can also say `must beep.`, `must be silent.` or `must be dry to the touch.` The phone guide keeps the later steps closed until the reading is right, and puts the battery test inside this step. Put the hold where the mistake is still free to fix, say it once, and don't mention the shortcut beside it.
 
 End with a full test and a short table of likely faults and first readings.
 

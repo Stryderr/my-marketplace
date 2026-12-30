@@ -1,5 +1,5 @@
 """Pages to print on paper at true size. In model.py: template(shape, title, path). Usage: python sheets.py PROJECT_DIR writes electronics/wires.pdf."""
-import csv, sys
+import csv, json, sys
 from pathlib import Path
 import matplotlib; matplotlib.use("agg")
 import matplotlib.pyplot as plt, numpy as np
@@ -43,4 +43,6 @@ def wires(rows, path):
 
 if __name__ == "__main__":
     d = Path(sys.argv[1]); rows = [w for w in csv.DictReader(open(d / "wires.csv", newline="", encoding="utf-8-sig")) if w["color"] != "bare"]
-    wires(rows, d / "electronics" / "wires.pdf"); print(f"OK: {len(rows)} wires on electronics/wires.pdf. The lengths include stripping, so check them against the real layout.")
+    c = json.loads((d / "circuit.json").read_text())["parts"]; c = {r: {**(json.loads((d / x["file"]).read_text()) if "file" in x else {}), **x} for r, x in c.items()}
+    rows = [w for w in rows if not any(c[w[k].split(".", 1)[0]].get(f) for k in ("from", "to") for f in ("polarity", "lead"))]  # a battery lead is flagged with a meter, never cut and labelled by color
+    wires(rows, d / "electronics" / "wires.pdf"); print(f"OK: {len(rows)} wires on electronics/wires.pdf. The lengths include stripping, so check them against the real layout. Battery leads are left out: they are flagged with a meter.")

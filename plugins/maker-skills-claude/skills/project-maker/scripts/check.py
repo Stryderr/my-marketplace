@@ -7,7 +7,7 @@ rows = lambda n: list(csv.DictReader(open(d / n, newline="", encoding="utf-8-sig
 parts = rows("parts.csv")
 if not parts: sys.exit("parts.csv is missing or empty")
 ids = [p["id"] for p in parts]; known = set(ids)
-errs += [f"{p['id']}: have must be yes, ordered or no; ask the person" for p in parts if p["have"].lower() not in ("yes", "ordered", "no")]
+errs += [f"{p['id']}: have must be yes, ordered, no, or ask if they haven't said" for p in parts if p["have"].lower() not in ("yes", "ordered", "no", "ask")]
 errs += [f"{p['id']}: say in swap what makes a different one acceptable" for p in parts if p["have"].lower() == "no" and not p.get("swap")]
 errs += [f"parts.csv: {i} appears twice" for i in known if ids.count(i) > 1]
 circuit = json.loads((d / "circuit.json").read_text())["parts"] if (d / "circuit.json").exists() else {}
@@ -32,7 +32,7 @@ for m, n in re.findall(r"^## (.+): buy (\d+) of", plan, re.M):
 if any(float(c["length"]) >= 686 for c in cuts) and not re.search(r"anchor|anti-tip|\bstud|to the wall", steps, re.I):
     errs.append("something here is 686 mm (27 in) or longer. If it stands on the floor, add a wall anchor to parts.csv and a **HOLD:** for it. If not, write why no anchor is needed in the instructions")
 errs += [f"{i} is never used in the instructions" for i in ids if i not in used]
-errs += [f"instructions link to missing file {f}" for f in re.findall(r"\]\(([^)#]+)\)", steps) if "://" not in f and not (d / f).exists()]
+errs += [f"instructions link to missing file {f}" for f in re.findall(r"\]\(([^)#]+)\)", steps) if "://" not in f and f not in ("measure.md", "buy-list.md") and not (d / f).exists()]
 packs = [r for r, x in circuit.items() if x.get("polarity") or x.get("lead")]
 if packs:
     lines_ = steps.splitlines(); ok = next((i for i, l in enumerate(lines_) if "HOLD:** must read" in l and "meter-tests.md" in l), None)
@@ -43,11 +43,13 @@ if packs:
 unsure = {}
 for f in sorted((d / "hardware").glob("*.json")):
     x = json.loads(f.read_text())
-    if x.get("size_from") != "measured" and not x.get("generic"): unsure[x["name"]] = x
+    x["from"] = (x["size_from"] if isinstance(x.get("size_from"), list) else [x.get("size_from", "assumed")] * 3) + ["assumed"] * 3
+    if any(v != "measured" for v in x["from"][:len(x.get("size", [0]))]) and not x.get("generic"): unsure[x["name"]] = x
 sheet = ["# Measure these once, before the final print", "", "Calipers, in mm, or in inches if you say so. Measure at the widest and tallest spot" + (", with solder, sockets and plugs included" if circuit else "") + ". Copy the readings into the last column, or send photos of the calipers.", "", "| Part | What | Planned | Yours |", "|---|---|---|---|"]
 for n, x in unsure.items():
-    if x.get("kind") == "sheet": sheet += [f"| {n} | thickness, {w} | {x['size'][-1]:g} ({x.get('size_from', 'assumed')}) | |" for w in ("one corner", "opposite corner", "middle of an edge")]; continue
-    for what, v in zip(("width", "length", "height at the tallest spot"), x.get("size", [])): sheet.append(f"| {n} | {what} | {v:g} ({x.get('size_from', 'assumed')}) | |")
+    if x.get("kind") == "sheet": sheet += [f"| {n} | thickness, {w} | {x['size'][-1]:g} ({x['from'][len(x['size']) - 1]}) | |" for w in ("one corner", "opposite corner", "middle of an edge")]; continue
+    for what, v, how in zip(("width", "length", "height at the tallest spot"), x.get("size", []), x["from"]):
+        if how != "measured": sheet.append(f"| {n} | {what} | {v:g} ({how}) | |")
     sheet += [f"| {n} | {what} | | |" for what in x.get("measure", [])]
 sheet += ["", "Photos, all in one message: each part flat, from straight above, front and back, in bright light, with the printed labels sharp enough to read." + (" One close-up of every plug next to the socket it goes into." if circuit else "")]
 total, guesses, unseen, lines = 0, 0, 0, ["# Buy list", ""] + ([f"**Draft.** Still to choose: {', '.join(draft)}. Any part that passes the last column will do. The design is finished once these are ordered.", ""] if draft else []) + [ "| Part | What to buy | Need | Packs | Price each | Cost | Example | Another one is fine if |", "|---|---|---|---|---|---|---|---|"]
@@ -64,10 +66,12 @@ for group in buy.values():
     if not guess and not p["link"]: errs.append(f"{p['id']}: price marked as checked but has no link")
     where = f"[{p['source']}]({p['link']})" if p["link"] else p["source"]
     lines.append(f"| {p['id']} | {p['item']}, {p['spec']} | {need:g} | {packs} | {float(p['price']):.2f}{' (estimate)' if guess else ''} | {cost:.2f} | {where} | {p['swap']} |")
-lines += ["", (f"**Total: {total:.2f}**" if total else "**Total not known**") + " before shipping and tax." + (f" {guesses} of these prices are estimates." if guesses else "") + (f" {unseen} parts have no price here, so they are not in the total. Check their pages." if unseen else "")]
+lines += ["", (f"**Total: {total:.2f}**" if total else "**Total not known**") + " before shipping and tax." + (f" {guesses} of these prices are estimates." if guesses else "") + (f" {unseen} parts have no price here, so they are not in the total." if unseen else "")]
 have = [f"{p['item']} ({p['id']})" for p in parts if p["have"].lower() == "yes"]
 ordered = [f"{p['item']} ({p['id']})" for p in parts if p["have"].lower() == "ordered"]
 if ordered: lines += ["", "Ordered: " + ", ".join(ordered) + "."]
+maybe = [f"{p['item']} ({p['id']})" for p in parts if p["have"].lower() == "ask"]
+if maybe: lines += ["", "**Do you have these?** " + ", ".join(maybe) + "."]
 if have: lines += ["", "Already on hand: " + ", ".join(have) + "."]
 if errs: sys.exit("FIX THESE FIRST:\n- " + "\n- ".join(errs))
 if unsure: (d / "measure.md").write_text("\n".join(sheet) + "\n"); print(f"NOT READY for the final print or cut: sizes of {', '.join(unsure)} were not measured on the real part. measure.md is the sheet to send.")
